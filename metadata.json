@@ -1,0 +1,6 @@
+{
+  "name": "شانسکی — جعبه‌ابزار انتخاب تصادفی",
+  "description": "یه انتخاب رو بسپار به شانس! جعبه‌ابزار فارسی و موبایل‌محور برای گردونه شانس، تاس، شیر یا خط، قرعه‌کشی، عدد تصادفی و گروه‌بندی.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

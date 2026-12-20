@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>شانسکی — جعبه‌ابزار انتخاب تصادفی</title>
+    <meta name="description" content="یه انتخاب رو بسپار به شانس! جعبه‌ابزار فارسی و موبایل‌محور برای گردونه شانس، تاس، شیر یا خط، قرعه‌کشی، عدد تصادفی و گروه‌بندی." />
+    <meta property="og:title" content="شانسکی — جعبه‌ابزار انتخاب تصادفی" />
+    <meta property="og:description" content="یه انتخاب رو بسپار به شانس! جعبه‌ابزار فارسی و موبایل‌محور برای گردونه شانس، تاس، شیر یا خط، قرعه‌کشی، عدد تصادفی و گروه‌بندی." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#070b14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="شانسکی" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('shanski_settings_v1');
+          var theme = raw ? JSON.parse(raw).theme : 'dark';
+          if (theme === 'light') {
+            document.documentElement.classList.remove('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#eef4fb');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="antialiased selection:bg-cyan-400/30">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

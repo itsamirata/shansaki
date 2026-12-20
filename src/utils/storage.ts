@@ -27,5 +27,4 @@ export const STORAGE_KEYS = {
   settings: 'shanski_settings_v1',
   toolState: 'shanski_tool_state_v1',
   themeManual: 'shanski_theme_manual_v1',
-  eitaaWelcomeAttempted: 'shanski_eitaa_welcome_attempted_v1',
 } as const;

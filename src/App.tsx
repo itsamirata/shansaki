@@ -78,6 +78,7 @@ export default function App() {
   const [floatingResult, setFloatingResult] = useState<FloatingResultData | null>(null);
   const [confettiKey, setConfettiKey] = useState(0);
   const toastTimerRef = useRef<number | null>(null);
+  const lastRouteHashRef = useRef(typeof window === 'undefined' ? '' : window.location.hash);
 
   // Sync localStorage
   useEffect(() => saveJSON(STORAGE_KEYS.history, history), [history]);
@@ -99,16 +100,39 @@ export default function App() {
     }
   }, [settings.theme]);
 
-  // Listen to browser / Android back button hash changes
+  // Keep a home entry behind a deep-linked inner route so Back never leaves the mini app.
   useEffect(() => {
-    const onHashChange = () => {
+    const initialHash = window.location.hash;
+    const route = parseRouteFromHash();
+    const state = window.history.state;
+    const hasAppHistoryState =
+      typeof state === 'object' && state !== null && state.shanskiInternal === true;
+    const baseUrl = `${window.location.pathname}${window.location.search}`;
+
+    if (!hasAppHistoryState && (route.tool || route.tab !== 'home')) {
+      window.history.replaceState({ shanskiInternal: true }, '', baseUrl);
+      window.history.pushState({ shanskiInternal: true }, '', `${baseUrl}${initialHash}`);
+    } else if (!hasAppHistoryState) {
+      window.history.replaceState({ shanskiInternal: true }, '', window.location.href);
+    }
+
+    lastRouteHashRef.current = window.location.hash;
+    const syncRouteFromLocation = () => {
+      const currentHash = window.location.hash;
+      if (currentHash === lastRouteHashRef.current) return;
+      lastRouteHashRef.current = currentHash;
       const next = parseRouteFromHash();
       setActiveTab(next.tab);
       setActiveTool(next.tool);
       setFloatingResult(null);
+      window.scrollTo({ top: 0, behavior: 'auto' });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncRouteFromLocation);
+    window.addEventListener('popstate', syncRouteFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncRouteFromLocation);
+      window.removeEventListener('popstate', syncRouteFromLocation);
+    };
   }, []);
 
   const showToast = useCallback((message: string) => {
@@ -117,35 +141,40 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2100);
   }, []);
 
+  const pushAppRoute = useCallback((hash: string) => {
+    const url = `${window.location.pathname}${window.location.search}${hash}`;
+    window.history.pushState({ shanskiInternal: true }, '', url);
+    lastRouteHashRef.current = window.location.hash;
+  }, []);
+
   const navigateToTab = useCallback((tab: NavTab) => {
+    const currentRoute = parseRouteFromHash();
+    if (currentRoute.tool || currentRoute.tab !== tab) {
+      pushAppRoute(tab === 'home' ? '' : `#${tab}`);
+    }
     setActiveTool(null);
     setActiveTab(tab);
     setFloatingResult(null);
-    const nextHash = tab === 'home' ? '' : `#${tab}`;
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash || '#';
-    }
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [pushAppRoute]);
 
   const openTool = useCallback(
     (id: ToolId) => {
       vibrateLight(settings, 10);
+      if (parseRouteFromHash().tool !== id) {
+        pushAppRoute(`#${id}`);
+      }
       setActiveTool(id);
       setActiveTab('home');
       setFloatingResult(null);
-      window.location.hash = `#${id}`;
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [settings]
+    [pushAppRoute, settings]
   );
 
   const handleBack = useCallback(() => {
-    setActiveTool(null);
-    setFloatingResult(null);
-    window.location.hash = activeTab === 'home' ? '#' : `#${activeTab}`;
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [activeTab]);
+    window.history.back();
+  }, []);
 
   const handleToggleFavorite = useCallback(
     (id: ToolId) => {
@@ -216,21 +245,11 @@ export default function App() {
   }, []);
 
   const handleEitaaBack = useCallback(() => {
-    if (floatingResult) {
-      setFloatingResult(null);
-      return;
-    }
-    if (activeTool) {
-      handleBack();
-      return;
-    }
-    if (activeTab !== 'home') {
-      navigateToTab('home');
-    }
-  }, [floatingResult, activeTool, activeTab, handleBack, navigateToTab]);
+    window.history.back();
+  }, []);
 
   const eitaa = useEitaa({
-    showBackButton: Boolean(floatingResult || activeTool || activeTab !== 'home'),
+    showBackButton: Boolean(activeTool || activeTab !== 'home'),
     onBack: handleEitaaBack,
     theme: settings.theme,
     onSystemThemeChange: handleSystemThemeChange,
@@ -330,6 +349,36 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {eitaa.env.isEitaa &&
+        !eitaa.isVerifying &&
+        eitaa.authStatus !== 'verified' && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="fixed inset-0 z-[120] overlay-backdrop flex items-center justify-center p-6"
+          >
+            <div className="liquid-modal w-full max-w-sm p-6 flex flex-col items-center text-center gap-4">
+              <div className="relative z-10 text-base font-extrabold text-theme-primary">
+                ورود با ایتا انجام نشد
+              </div>
+              <p className="relative z-10 text-sm leading-6 text-theme-secondary">
+                {eitaa.authStatus === 'unconfigured'
+                  ? 'سرویس احراز هویت هنوز پیکربندی نشده است.'
+                  : eitaa.authStatus === 'unavailable'
+                    ? 'ارتباط با سرویس احراز هویت برقرار نشد. اتصال را بررسی و دوباره تلاش کنید.'
+                    : 'اطلاعات ورود ایتا نامعتبر یا منقضی است. برنامک را دوباره از داخل ایتا باز کنید.'}
+              </p>
+              <button
+                type="button"
+                onClick={eitaa.retryAuth}
+                className="relative z-10 min-h-[44px] rounded-2xl px-5 text-sm font-bold text-white bg-cyan-600 hover:bg-cyan-700 transition-colors"
+              >
+                تلاش دوباره
+              </button>
+            </div>
+          </div>
+        )}
 
       {/* Top Floating Liquid Glass Header Island — Fixed so it never moves on scroll */}
       <div className="fixed inset-x-0 top-0 z-40 safe-top-offset px-3 sm:px-6 pointer-events-none">

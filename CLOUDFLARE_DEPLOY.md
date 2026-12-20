@@ -1,129 +1,55 @@
-# راهنمای استقرار Backend شانسکی روی Cloudflare Workers + D1
+# راهنمای استقرار Backend شانسکی روی Cloudflare Workers
 
-این راهنما مراحل دقیق استقرار Backend پروژه **شانسکی** (`worker/index.ts`) را روی **Cloudflare Workers** با دیتابیس پایدار **Cloudflare D1** توضیح می‌دهد.
+فرانت‌اند پروژه روی GitHub Pages می‌ماند و احراز هویت ایتا در Cloudflare Worker انجام می‌شود. برای احراز هویت به پایگاه داده یا نشست جداگانه نیاز نیست؛ اطلاعات ورود خام با HTTPS به Worker فرستاده می‌شود و وضعیت تأییدشده فقط تا زمان بازبودن صفحه در حافظه برنامه نگهداری می‌شود.
 
-> فرانت‌اند پروژه همچنان روی **GitHub Pages** باقی می‌ماند و فقط آدرس HTTPS سرویس Worker را از طریق `VITE_EITAA_API_BASE_URL` در زمان Build دریافت می‌کند.
+## پیش‌نیازها
 
----
-
-## ۱. پیش‌نیازها
-- حساب Cloudflare (طرح رایگان Workers + D1 کافی است)
+- حساب Cloudflare
 - Node.js نسخه `22.18+`
-- ورود به حساب از طریق Wrangler:
+- ورود Wrangler:
 
 ```bash
 npx wrangler login
 ```
 
----
+## تنظیمات Worker
 
-## ۲. ساخت دیتابیس Cloudflare D1 و اجرای Migration
+توکن ایتا را فقط به‌صورت Secret در Worker ثبت کنید:
 
-### الف) ساخت دیتابیس
-```bash
-npx wrangler d1 create shanski-welcome-db
-```
-
-خروجی دستور شامل یک `database_id` خواهد بود. آن مقدار را داخل `wrangler.jsonc` جایگزین `REPLACE_WITH_YOUR_D1_DATABASE_ID` کنید.
-
-> نکته: `database_id` یک شناسه عمومی منبع است، نه Secret.
-
-### ب) اجرای Migration روی دیتابیس واقعی (Remote)
-```bash
-npm run cf:d1:migrate:remote
-```
-
-*(برای اجرای محلی در دستگاه توسعه: `npm run cf:d1:migrate:local`)*
-
-جدول ایجادشده فقط **هش SHA-256** شناسه کاربر (`user_hash`)، وضعیت (`pending` / `sent`)، شناسه مالکیت قفل (`claim_id`) و زمان‌ها را ذخیره می‌کند. هیچ شناسه خام یا اطلاعات شخصی در D1 ذخیره نمی‌شود.
-
----
-
-## ۳. تنظیم Secretها و متغیرهای محیطی در Cloudflare
-
-### Secretها (هرگز داخل `wrangler.jsonc` یا GitHub نگذارید)
-از طریق CLI:
 ```bash
 npx wrangler secret put EITAA_APP_TOKEN
-npx wrangler secret put EITAA_SESSION_SECRET
 ```
 
-یا از داشبورد Cloudflare:
-**Workers & Pages → `shanski-api` → Settings → Variables and Secrets → Add → Type: Secret**
+در صورت استفاده از GitHub Pages، origin دقیق فرانت‌اند را در `wrangler.jsonc` تنظیم کنید:
 
-- **`EITAA_APP_TOKEN`** (الزامی): توکن رسمی برنامه ایتا از پنل توسعه‌دهندگان ایتا.
-- **`EITAA_SESSION_SECRET`** (الزامی — حداقل ۱۶ کاراکتر، پیشنهاد: ۳۲+ بایت تصادفی):
-  می‌توانید یک کلید تصادفی امن بسازید با:
-  ```bash
-  node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-  ```
+```jsonc
+"EITAA_ALLOWED_ORIGINS": "https://itsamirata.github.io"
+```
 
-### متغیرهای عادی (Vars — غیرمحرمانه، داخل `wrangler.jsonc` یا داشبورد)
-- **`EITAA_ALLOWED_ORIGINS`** (الزامی برای GitHub Pages): روی origin دقیق فرانت‌اند با `https://` و بدون اسلش یا مسیر مخزن تنظیم شده است:
-  ```text
-  https://itsamirata.github.io
-  ```
-  (چند origin را با کاما جدا کنید.)
-- **`EITAA_INIT_DATA_MAX_AGE_SECONDS`** (اختیاری، پیش‌فرض `86400`): حداکثر عمر معتبر `auth_date` برحسب ثانیه (بازه معتبر `60` تا `604800`).
+حداکثر عمر `auth_date` با متغیر `EITAA_INIT_DATA_MAX_AGE_SECONDS` کنترل می‌شود. مقدار پیش‌فرض `86400` ثانیه (۲۴ ساعت) است و بازه مجاز `60` تا `604800` ثانیه (۷ روز) است. تاریخ‌های بیش از ۶۰ ثانیه در آینده نیز رد می‌شوند.
 
----
+## بررسی Worker
 
-## ۴. بررسی محلی و استقرار
-
-### بررسی تایپ‌ها و باندل قبل از Deploy
 ```bash
 npm run cf:typecheck
 npm run cf:build:check
-```
-
-### اجرای محلی (نیازمند CPU سازگار با `workerd`)
-```bash
-npm run cf:d1:migrate:local
 npm run cf:dev
 ```
-*(برای کلیدهای تست محلی می‌توانید یک فایل `.dev.vars` بسازید؛ این فایل در `.gitignore` قرار دارد و commit نمی‌شود.)*
 
-### انتشار واقعی
-```bash
-npm run cf:deploy
-```
+برای اجرای محلی، Secret را در فایل `.dev.vars` نادیده‌گرفته‌شده توسط Git قرار دهید:
 
-پس از انتشار، آدرس Worker نمایش داده می‌شود؛ مثلاً:
 ```text
-https://shanski-api.<your-subdomain>.workers.dev
+EITAA_APP_TOKEN=توکن-ایتا
 ```
 
----
+## اتصال فرانت‌اند
 
-## ۵. اتصال فرانت‌اند GitHub Pages به Worker
+برای میزبانی جداگانه فرانت‌اند، مقدار `VITE_EITAA_API_BASE_URL` را در تنظیمات Build به آدرس HTTPS Worker (بدون اسلش انتهایی) تنظیم کنید. این متغیر فقط آدرس عمومی Worker است و نباید شامل توکن ایتا باشد.
 
-1. در مخزن GitHub به مسیر زیر بروید:
-   **Settings → Secrets and variables → Actions → Variables**
-2. متغیر **`VITE_EITAA_API_BASE_URL`** را برابر آدرس HTTPS سرویس Worker (بدون اسلش انتهایی) قرار دهید:
-   ```text
-   https://shanski-api.<your-subdomain>.workers.dev
-   ```
-3. فایل `.github/workflows/deploy.yml` از قبل این متغیر را در مرحله Build می‌خواند؛ کافی است Workflow **Deploy Shansaki** را یک‌بار دیگر اجرا کنید (`workflow_dispatch` یا push).
+پس از Deploy، سلامت Worker را با مسیر `/api/eitaa/health` بررسی کنید. پاسخ فقط وضعیت پیکربندی را گزارش می‌دهد و هیچ Secret یا شناسه کاربری را برنمی‌گرداند.
 
----
+## آزمایش دستی
 
-## ۶. چک‌لیست آزمایش پس از انتشار
-
-1. بررسی سلامت سرویس:
-   ```bash
-   curl https://shanski-api.<your-subdomain>.workers.dev/api/eitaa/health
-   ```
-   انتظار می‌رود پاسخ شامل `"ok": true`، `"configured": true`، `"sessionSecretConfigured": true` و `"storageConfigured": true` باشد (بدون افشای هیچ کلیدی).
-2. بررسی `CORS` با ارسال هدر `Origin: https://itsamirata.github.io`.
-3. بررسی نبود هدرهای مسدودکننده iframe (`X-Frame-Options: sameorigin` و `Content-Security-Policy: frame-ancestors 'self'`).
-4. آزمایش واقعی داخل **ایتا اندروید**، **ایتا دسکتاپ** و **ایتا وب**:
-   - تأیید `initData` و صدور Session Token
-   - ارسال پیام خوش‌آمدگویی فقط یک‌بار (و عدم ارسال تکراری در بازدیدهای بعدی یا پس از درخواست‌های هم‌زمان)
-   - کارکرد عادی دکمه `BackButton`، تم و Safe Area
-
----
-
-## ۷. اجرای محلی Node.js (بدون تغییر)
-اجرای محلی قبلی همچنان فعال است:
-- توسعه: `npm run dev` (`tsx server.ts` با Vite middleware و `server/welcomeStore.ts`)
-- تولید محلی Node: `npm run build` و سپس `NODE_ENV=production npm start` (`node server.ts`)
+1. در ایتای اندروید، دسکتاپ و وب، تأیید `initData` و ورود بدون فرم گذرواژه را بررسی کنید.
+2. در صفحه اصلی، دکمه بازگشت ایتا باید مخفی باشد؛ در صفحات داخلی باید یک گام در تاریخچه برنامه به عقب برود.
+3. در مرورگر عادی، برنامه و پیمایش داخلی باید بدون نیاز به SDK ایتا کار کنند.

@@ -1,4 +1,4 @@
-import type { EitaaAuthResponse, EitaaWelcomeResponse } from './types';
+import type { EitaaAuthResponse } from './types';
 
 function resolveApiBaseUrl(): string {
   const raw = (import.meta.env.VITE_EITAA_API_BASE_URL as string | undefined)?.trim() || '';
@@ -57,13 +57,11 @@ export async function verifyEitaaInitData(initData: string): Promise<EitaaAuthRe
     body: JSON.stringify({ initData }),
   });
 
-  if (status === 200 && data?.ok && data.sessionToken) {
+  if (status === 200 && data?.ok && data.user) {
     return {
       ok: true,
       status: 'verified',
-      sessionToken: data.sessionToken,
       user: data.user,
-      welcomeSent: Boolean(data.welcomeSent),
     };
   }
 
@@ -87,48 +85,4 @@ export async function verifyEitaaInitData(initData: string): Promise<EitaaAuthRe
     ok: false,
     status: 'unavailable',
   };
-}
-
-/**
- * Asks the secure backend to send the official first-visit welcome message.
- * Uses the short-lived Bearer token held strictly in JS memory.
- */
-export async function requestEitaaWelcomeMessage(
-  sessionToken: string
-): Promise<EitaaWelcomeResponse> {
-  const { status, data } = await fetchJsonWithTimeout<EitaaWelcomeResponse>(
-    '/api/eitaa/welcome',
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${sessionToken}`,
-      },
-    },
-    8000
-  );
-
-  if (
-    status === 200 &&
-    data?.ok === true &&
-    (data.status === 'sent' || data.status === 'already-sent')
-  ) {
-    const alreadySent = data.status === 'already-sent' || Boolean(data.alreadySent);
-    return {
-      ok: true,
-      alreadySent,
-      status: alreadySent ? 'already-sent' : 'sent',
-      message: data.message,
-    };
-  }
-
-  if (status === 503) {
-    return { ok: false, status: 'unconfigured', message: data?.message };
-  }
-  if (status === 403 || status === 401) {
-    return { ok: false, status: 'forbidden', message: data?.message };
-  }
-  if (status === 0 || status === 404) {
-    return { ok: false, status: 'unavailable' };
-  }
-  return { ok: false, status: 'failed', message: data?.message };
 }

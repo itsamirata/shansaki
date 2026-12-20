@@ -7,13 +7,5 @@
   "vars": {
     "EITAA_INIT_DATA_MAX_AGE_SECONDS": "86400",
     "EITAA_ALLOWED_ORIGINS": "https://itsamirata.github.io"
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "shanski-welcome-db",
-      "database_id": "a865c290-aec6-47db-be49-798448883d90",
-      "migrations_dir": "migrations"
-    }
-  ]
+  }
 }

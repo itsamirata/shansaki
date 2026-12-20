@@ -45,11 +45,10 @@ export function detectEitaaEnvironment(): EitaaEnvironmentInfo {
   const hasInitData = initData.length > 0;
   const rawPlatform = typeof webApp?.platform === 'string' ? webApp.platform.trim() : '';
   const hasKnownPlatform = rawPlatform.length > 0 && rawPlatform.toLowerCase() !== 'unknown';
-  const hasUnsafeUser = Boolean(webApp?.initDataUnsafe?.user?.id);
 
   // Loading eitaa-web-app.js in a normal browser still defines window.Eitaa.WebApp,
-  // so we require real Eitaa context signals (initData, platform, or user) to classify as Eitaa.
-  const isEitaa = Boolean(webApp && (hasInitData || hasKnownPlatform || hasUnsafeUser));
+  // so only trusted runtime context signals identify an Eitaa launch.
+  const isEitaa = Boolean(webApp && (hasInitData || hasKnownPlatform));
   const platform = normalizePlatform(rawPlatform, isEitaa);
 
   return {
@@ -62,15 +61,17 @@ export function detectEitaaEnvironment(): EitaaEnvironmentInfo {
     supportsBackButton: Boolean(
       isEitaa &&
         webApp?.BackButton &&
+        typeof webApp.BackButton.isVisible === 'boolean' &&
         typeof webApp.BackButton.show === 'function' &&
-        typeof webApp.BackButton.hide === 'function'
+        typeof webApp.BackButton.hide === 'function' &&
+        typeof webApp.BackButton.onClick === 'function' &&
+        typeof webApp.BackButton.offClick === 'function'
     ),
     supportsHaptic: Boolean(
       isEitaa &&
         webApp?.HapticFeedback &&
         typeof webApp.HapticFeedback.impactOccurred === 'function'
     ),
-    supportsWriteAccess: Boolean(isEitaa && typeof webApp?.requestWriteAccess === 'function'),
     supportsPopup: Boolean(isEitaa && typeof webApp?.showPopup === 'function'),
     supportsConfirm: Boolean(isEitaa && typeof webApp?.showConfirm === 'function'),
     supportsAddToHomeScreen: Boolean(isEitaa && typeof webApp?.addToHomeScreen === 'function'),

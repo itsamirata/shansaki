@@ -5,7 +5,6 @@ export interface EitaaUser {
   last_name?: string;
   username?: string;
   language_code?: string;
-  allows_write_to_pm?: boolean;
   photo_url?: string;
 }
 
@@ -95,7 +94,6 @@ export interface EitaaWebApp {
   showPopup?: (params: EitaaPopupParams, callback?: (buttonId?: string) => void) => void;
   showAlert?: (message: string, callback?: () => void) => void;
   showConfirm?: (message: string, callback?: (confirmed: boolean) => void) => void;
-  requestWriteAccess?: (callback?: (granted: boolean) => void) => void;
   openEitaaLink?: (url: string) => void;
   openLink?: (url: string, options?: { try_instant_view?: boolean }) => void;
   addToHomeScreen?: () => void;
@@ -120,7 +118,6 @@ export interface EitaaEnvironmentInfo {
   sdkVersion: string | null;
   supportsBackButton: boolean;
   supportsHaptic: boolean;
-  supportsWriteAccess: boolean;
   supportsPopup: boolean;
   supportsConfirm: boolean;
   supportsAddToHomeScreen: boolean;
@@ -129,7 +126,6 @@ export interface EitaaEnvironmentInfo {
 export interface EitaaVerifiedUser {
   id: number;
   firstName: string;
-  allowsWriteToPm: boolean;
 }
 
 export type EitaaAuthStatus =
@@ -143,36 +139,9 @@ export type EitaaAuthStatus =
 export interface EitaaAuthResponse {
   ok: boolean;
   status: Exclude<EitaaAuthStatus, 'not-eitaa' | 'checking'>;
-  sessionToken?: string;
   user?: EitaaVerifiedUser;
-  welcomeSent?: boolean;
   message?: string;
 }
-
-export interface EitaaWelcomeResponse {
-  ok: boolean;
-  alreadySent?: boolean;
-  status: 'sent' | 'already-sent' | 'unconfigured' | 'unavailable' | 'forbidden' | 'failed';
-  message?: string;
-}
-
-export type EitaaWriteAccessOutcome =
-  | 'granted'
-  | 'denied'
-  | 'timeout'
-  | 'error'
-  | 'unsupported';
-
-export type EitaaWelcomeFlowStatus =
-  | 'idle'
-  | 'requesting-permission'
-  | 'sending'
-  | 'sent'
-  | 'already-sent'
-  | 'permission-denied'
-  | 'permission-retryable'
-  | 'send-failed'
-  | 'error';
 
 declare global {
   interface Window {

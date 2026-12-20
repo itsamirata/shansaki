@@ -15,8 +15,6 @@
   "include": [
     "worker/**/*.ts",
     "server/eitaaAuth.ts",
-    "server/d1WelcomeStore.ts",
-    "server/eitaaHandler.ts",
-    "server/welcomeStoreTypes.ts"
+    "server/eitaaHandler.ts"
   ]
 }

@@ -1,32 +1,17 @@
-import {
-  isSessionSecretConfigured,
-  issueSessionToken,
-  validateEitaaInitData,
-  verifySessionToken,
-} from './eitaaAuth.ts';
-import type { WelcomeStore } from './welcomeStoreTypes.ts';
+import { validateEitaaInitData } from './eitaaAuth.ts';
 
-const EITAA_SEND_MESSAGE_URL = 'https://eitaayar.ir/api/app/sendMessage';
 const DEFAULT_MAX_AGE_SECONDS = 86400; // 24 hours
 const MAX_JSON_BODY_BYTES = 16 * 1024; // 16 KiB
 const MAX_RATE_BUCKETS = 5000;
-const WELCOME_TEXT =
-  'سلام به **شانسکی** خوش آمدید! 🎲\n\nاز اینجا می‌توانید هر زمان سریع به گردونه شانس، تاس، شیر یا خط، قرعه‌کشی، عدد تصادفی و گروه‌بندی دسترسی داشته باشید.';
 
 export interface EitaaAppConfig {
   appToken: string;
-  sessionSecret?: string;
   allowedOriginsRaw?: string;
   maxAgeSecondsRaw?: string | number;
-  isProduction: boolean;
 }
 
 export interface EitaaHandlerDeps {
   getConfig: () => EitaaAppConfig;
-  getWelcomeStore: () => WelcomeStore | null;
-  fetchImpl?: typeof fetch;
-  /** Optional hook to verify storage/config readiness in health responses without exposing secrets. */
-  isStorageConfigured?: () => boolean;
 }
 
 export interface EitaaHandler {
@@ -100,7 +85,7 @@ function applySecurityAndCorsHeaders(
     headers.set('Access-Control-Allow-Origin', origin);
     headers.set('Vary', 'Origin');
     headers.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-    headers.set('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    headers.set('Access-Control-Allow-Headers', 'Content-Type');
   }
 
   return headers;
@@ -265,20 +250,6 @@ export function createEitaaHandler(defaultDeps?: EitaaHandlerDeps): EitaaHandler
       };
     }
 
-    if (config.isProduction && !isSessionSecretConfigured(config.sessionSecret)) {
-      return {
-        response: jsonResponse(
-          {
-            ok: false,
-            status: 'unconfigured',
-            message: 'کلید امن نشست سرور (EITAA_SESSION_SECRET) در محیط تولید تنظیم نشده است.',
-          },
-          503,
-          baseHeaders
-        ),
-      };
-    }
-
     return {
       config: {
         ...config,
@@ -326,23 +297,14 @@ export function createEitaaHandler(defaultDeps?: EitaaHandlerDeps): EitaaHandler
       return null;
     }
 
-    const fetchFn = deps.fetchImpl ?? fetch;
-
     // Health check (reports readiness booleans only; never exposes secrets or token values)
     if (request.method === 'GET' && pathname === '/api/eitaa/health') {
       const tokenConfigured = Boolean(config.appToken.trim());
-      const sessionSecretConfigured = isSessionSecretConfigured(config.sessionSecret);
-      const sessionReady = !config.isProduction || sessionSecretConfigured;
-      const storageConfigured = deps.isStorageConfigured
-        ? deps.isStorageConfigured()
-        : Boolean(deps.getWelcomeStore());
 
       return jsonResponse(
         {
           ok: true,
-          configured: tokenConfigured && sessionReady && storageConfigured,
-          sessionSecretConfigured,
-          storageConfigured,
+          configured: tokenConfigured,
         },
         200,
         baseHeaders
@@ -371,7 +333,7 @@ export function createEitaaHandler(defaultDeps?: EitaaHandlerDeps): EitaaHandler
       }
 
       const initData =
-        typeof bodyResult.value.initData === 'string' ? bodyResult.value.initData.trim() : '';
+        typeof bodyResult.value.initData === 'string' ? bodyResult.value.initData : '';
       const result = validateEitaaInitData(
         initData,
         configured.config.appToken,
@@ -390,199 +352,15 @@ export function createEitaaHandler(defaultDeps?: EitaaHandlerDeps): EitaaHandler
         );
       }
 
-      const sessionToken = issueSessionToken(
-        result.user.id,
-        configured.config.sessionSecret,
-        configured.config.isProduction
-      );
-
-      let welcomeSent = false;
-      const store = deps.getWelcomeStore();
-      if (store) {
-        try {
-          welcomeSent = await store.hasSent(result.user.id);
-        } catch {
-          // Keep auth functional even if welcome storage lookup briefly fails
-          welcomeSent = false;
-        }
-      }
-
       return jsonResponse(
         {
           ok: true,
           status: 'verified',
-          sessionToken,
           user: result.user,
-          welcomeSent,
         },
         200,
         baseHeaders
       );
-    }
-
-    // Send official first-visit welcome message via Eitaa API (ownership-guarded atomic deduplication)
-    if (request.method === 'POST' && pathname === '/api/eitaa/welcome') {
-      const limited = checkRateLimit('welcome', 10, 60_000, request, fallbackClientIp, baseHeaders);
-      if (limited) return limited;
-
-      const configured = ensureServerConfigured(config, baseHeaders);
-      if ('response' in configured) return configured.response;
-
-      const store = deps.getWelcomeStore();
-      if (!store) {
-        return jsonResponse(
-          {
-            ok: false,
-            status: 'unconfigured',
-            message: 'ذخیره‌سازی وضعیت پیام خوش‌آمدگویی (D1) هنوز پیکربندی نشده است.',
-          },
-          503,
-          baseHeaders
-        );
-      }
-
-      const authHeader = request.headers.get('authorization') || '';
-      const match = /^Bearer\s+(.+)$/i.exec(authHeader);
-      if (!match) {
-        return jsonResponse(
-          {
-            ok: false,
-            status: 'forbidden',
-            message: 'نشست معتبر ارسال نشده است.',
-          },
-          401,
-          baseHeaders
-        );
-      }
-
-      const session = verifySessionToken(
-        match[1].trim(),
-        configured.config.sessionSecret,
-        configured.config.isProduction
-      );
-      if (!session.ok) {
-        return jsonResponse(
-          {
-            ok: false,
-            status: 'forbidden',
-            message: 'نشست معتبر نیست یا منقضی شده است.',
-          },
-          401,
-          baseHeaders
-        );
-      }
-
-      let claimResult;
-      try {
-        claimResult = await store.claim(session.userId);
-      } catch {
-        return jsonResponse(
-          {
-            ok: false,
-            status: 'failed',
-            message: 'دسترسی به ذخیره‌سازی وضعیت پیام خوش‌آمدگویی ممکن نشد.',
-          },
-          503,
-          baseHeaders
-        );
-      }
-
-      if (claimResult.state === 'already-sent' || claimResult.state === 'in-flight') {
-        return jsonResponse(
-          {
-            ok: true,
-            alreadySent: true,
-            status: 'already-sent',
-          },
-          200,
-          baseHeaders
-        );
-      }
-
-      const { claimId } = claimResult;
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 7000);
-
-      try {
-        const apiRes = await fetchFn(EITAA_SEND_MESSAGE_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            token: configured.config.appToken,
-            chat_id: session.userId,
-            text: WELCOME_TEXT,
-          }),
-          signal: controller.signal,
-        });
-
-        let payload: unknown = null;
-        try {
-          payload = await apiRes.json();
-        } catch {
-          payload = null;
-        }
-
-        const isAccepted =
-          apiRes.ok &&
-          typeof payload === 'object' &&
-          payload !== null &&
-          !Array.isArray(payload) &&
-          (payload as Record<string, unknown>).ok === true &&
-          (payload as Record<string, unknown>).result === 'success';
-
-        if (isAccepted) {
-          try {
-            await store.markSent(session.userId, claimId);
-          } catch {
-            // Do not release a claim after Eitaa already accepted the send; leave pending until lease expiry
-          }
-          return jsonResponse(
-            {
-              ok: true,
-              alreadySent: false,
-              status: 'sent',
-            },
-            200,
-            baseHeaders
-          );
-        }
-
-        // Definite non-accepted response from Eitaa API: safely release ONLY our own claim
-        try {
-          await store.releaseClaim(session.userId, claimId);
-        } catch {
-          // Ignore cleanup failure; lease will expire safely
-        }
-
-        return jsonResponse(
-          {
-            ok: false,
-            status: 'failed',
-            message: 'ارسال پیام توسط سرویس ایتا پذیرفته نشد.',
-          },
-          502,
-          baseHeaders
-        );
-      } catch {
-        // Network/timeout failure: release ONLY our own claim so a retry is possible cleanly
-        try {
-          await store.releaseClaim(session.userId, claimId);
-        } catch {
-          // Ignore cleanup failure; lease will expire safely
-        }
-
-        return jsonResponse(
-          {
-            ok: false,
-            status: 'failed',
-            message: 'ارتباط با سرویس ارسال پیام ایتا برقرار نشد.',
-          },
-          502,
-          baseHeaders
-        );
-      } finally {
-        clearTimeout(timeout);
-      }
     }
 
     // Unknown API routes return clean JSON 404

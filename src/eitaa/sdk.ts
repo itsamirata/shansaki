@@ -102,7 +102,7 @@ export const eitaaSdk = {
   getInitData(): string {
     const webApp = getActiveWebApp();
     if (!webApp || typeof webApp.initData !== 'string') return '';
-    return webApp.initData.trim();
+    return webApp.initData;
   },
 
   getColorScheme(): 'light' | 'dark' | null {
@@ -193,6 +193,7 @@ export const eitaaSdk = {
     const webApp = getActiveWebApp();
     const bb = webApp?.BackButton;
     if (!bb) return;
+    if (bb.isVisible === visible) return;
     if (visible) {
       safeCall(() => bb.show?.(), undefined);
     } else {
@@ -290,41 +291,6 @@ export const eitaaSdk = {
         undefined
       );
     });
-  },
-
-  /** Requests permission to send messages to the user with a detailed outcome for retry handling. */
-  requestWriteAccessDetailed(timeoutMs = 15000): Promise<'granted' | 'denied' | 'timeout' | 'error' | 'unsupported'> {
-    const webApp = getActiveWebApp();
-    if (!webApp || typeof webApp.requestWriteAccess !== 'function') {
-      return Promise.resolve('unsupported');
-    }
-    return new Promise((resolve) => {
-      let settled = false;
-      const timer = window.setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          resolve('timeout');
-        }
-      }, timeoutMs);
-
-      const finish = (outcome: 'granted' | 'denied' | 'timeout' | 'error' | 'unsupported') => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        resolve(outcome);
-      };
-
-      try {
-        webApp.requestWriteAccess?.((granted) => finish(granted === true ? 'granted' : 'denied'));
-      } catch {
-        finish('error');
-      }
-    });
-  },
-
-  /** Requests permission to send messages to the user via the official Eitaa SDK. */
-  async requestWriteAccess(timeoutMs = 15000): Promise<boolean> {
-    return (await this.requestWriteAccessDetailed(timeoutMs)) === 'granted';
   },
 
   /** Opens an internal Eitaa link safely without closing the mini app. */

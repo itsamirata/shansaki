@@ -107,11 +107,16 @@ export async function requestEitaaWelcomeMessage(
     8000
   );
 
-  if (status === 200 && data?.ok) {
+  if (
+    status === 200 &&
+    data?.ok === true &&
+    (data.status === 'sent' || data.status === 'already-sent')
+  ) {
+    const alreadySent = data.status === 'already-sent' || Boolean(data.alreadySent);
     return {
       ok: true,
-      alreadySent: Boolean(data.alreadySent),
-      status: data.alreadySent ? 'already-sent' : 'sent',
+      alreadySent,
+      status: alreadySent ? 'already-sent' : 'sent',
       message: data.message,
     };
   }

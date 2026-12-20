@@ -16,6 +16,7 @@
     "worker/**/*.ts",
     "server/eitaaAuth.ts",
     "server/d1WelcomeStore.ts",
-    "server/createEitaaApp.ts"
+    "server/eitaaHandler.ts",
+    "server/welcomeStoreTypes.ts"
   ]
 }

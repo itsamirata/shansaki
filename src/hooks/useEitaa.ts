@@ -8,6 +8,7 @@ import type {
   EitaaEnvironmentInfo,
   EitaaHomeScreenStatus,
   EitaaVerifiedUser,
+  EitaaWelcomeFlowStatus,
 } from '../eitaa/types';
 import { STORAGE_KEYS } from '../utils/storage';
 
@@ -47,6 +48,10 @@ export interface UseEitaaResult {
   authStatus: EitaaAuthStatus;
   verifiedUser: EitaaVerifiedUser | null;
   homeScreenStatus: EitaaHomeScreenStatus;
+  welcomeStatus: EitaaWelcomeFlowStatus;
+  welcomeError: string | null;
+  canRetryWelcome: boolean;
+  retryWelcomePermission: () => Promise<boolean>;
   isVerifying: boolean;
   canAddToHomeScreen: boolean;
   addToHomeScreen: () => boolean;
@@ -65,13 +70,20 @@ export function useEitaa({
   );
   const [verifiedUser, setVerifiedUser] = useState<EitaaVerifiedUser | null>(null);
   const [homeScreenStatus, setHomeScreenStatus] = useState<EitaaHomeScreenStatus>('unsupported');
+  const [welcomeStatus, setWelcomeStatus] = useState<EitaaWelcomeFlowStatus>('idle');
+  const [welcomeError, setWelcomeError] = useState<string | null>(null);
 
   // Held strictly in JS memory (never stored in localStorage or sessionStorage)
   const sessionTokenRef = useRef<string | null>(null);
+  const verifiedUserRef = useRef<EitaaVerifiedUser | null>(null);
   const onBackRef = useRef(onBack);
   const hasManualThemeRef = useRef(hasManualThemeOverride);
   const onThemeChangeRef = useRef(onSystemThemeChange);
   const authStartedRef = useRef(false);
+  const mountedRef = useRef(true);
+  const welcomeInFlightRef = useRef(false);
+  const welcomeDoneRef = useRef(false);
+  const writePermissionGrantedRef = useRef(false);
 
   onBackRef.current = onBack;
   hasManualThemeRef.current = hasManualThemeOverride;
@@ -128,59 +140,188 @@ export function useEitaa({
     };
   }, [env.supportsBackButton, showBackButton]);
 
+  const runWelcomeFlow = useCallback(
+    async (user: EitaaVerifiedUser, token: string, isManualRetry: boolean): Promise<boolean> => {
+      if (welcomeInFlightRef.current || welcomeDoneRef.current) {
+        return false;
+      }
+
+      welcomeInFlightRef.current = true;
+      try {
+        if (!writePermissionGrantedRef.current) {
+          if (!env.supportsWriteAccess) {
+            if (mountedRef.current) {
+              setWelcomeStatus('permission-retryable');
+              setWelcomeError('امکان درخواست مجوز ارسال پیام در این نسخه در دسترس نیست.');
+            }
+            return false;
+          }
+
+          if (!isManualRetry && getWelcomeAttempted(user.id)) {
+            if (mountedRef.current) {
+              setWelcomeStatus('permission-denied');
+              setWelcomeError(null);
+            }
+            return false;
+          }
+
+          if (mountedRef.current) {
+            setWelcomeStatus('requesting-permission');
+            setWelcomeError(null);
+          }
+
+          const outcome = await eitaaSdk.requestWriteAccessDetailed();
+
+          // Do not persist the prompt flag if the mini app was closed/unmounted mid-prompt
+          if (!mountedRef.current) {
+            return false;
+          }
+
+          if (outcome === 'timeout') {
+            setWelcomeStatus('permission-retryable');
+            setWelcomeError('پاسخ درخواست مجوز ارسال پیام دریافت نشد. می‌توانید دوباره تلاش کنید.');
+            return false;
+          }
+
+          if (outcome === 'error') {
+            setWelcomeStatus('permission-retryable');
+            setWelcomeError('درخواست مجوز ارسال پیام با خطا مواجه شد. می‌توانید دوباره تلاش کنید.');
+            return false;
+          }
+
+          if (outcome === 'unsupported') {
+            setWelcomeStatus('permission-retryable');
+            setWelcomeError('امکان درخواست مجوز ارسال پیام در این نسخه در دسترس نیست.');
+            return false;
+          }
+
+          if (outcome === 'denied') {
+            // Avoid nagging automatically on every open; manual retry remains available
+            setWelcomeAttempted(user.id);
+            setWelcomeStatus('permission-denied');
+            setWelcomeError(null);
+            return false;
+          }
+
+          writePermissionGrantedRef.current = true;
+        }
+
+        if (!mountedRef.current) {
+          return false;
+        }
+
+        setWelcomeStatus('sending');
+        setWelcomeError(null);
+
+        const welcomeRes = await requestEitaaWelcomeMessage(token);
+
+        if (
+          welcomeRes.ok &&
+          (welcomeRes.status === 'sent' || welcomeRes.status === 'already-sent')
+        ) {
+          welcomeDoneRef.current = true;
+          setWelcomeAttempted(user.id);
+          if (mountedRef.current) {
+            setWelcomeStatus(welcomeRes.status);
+            setWelcomeError(null);
+          }
+          return true;
+        }
+
+        if (!mountedRef.current) {
+          return false;
+        }
+
+        if (welcomeRes.status === 'forbidden') {
+          setWelcomeStatus('error');
+          setWelcomeError(welcomeRes.message || 'نشست معتبر نیست یا منقضی شده است.');
+          return false;
+        }
+
+        if (welcomeRes.status === 'unconfigured') {
+          setWelcomeStatus('error');
+          setWelcomeError(
+            welcomeRes.message || 'سرویس ارسال پیام خوش‌آمدگویی هنوز پیکربندی نشده است.'
+          );
+          return false;
+        }
+
+        setWelcomeStatus('send-failed');
+        setWelcomeError(
+          welcomeRes.message || 'ارسال پیام خوش‌آمدگویی انجام نشد. می‌توانید دوباره تلاش کنید.'
+        );
+        return false;
+      } finally {
+        welcomeInFlightRef.current = false;
+      }
+    },
+    [env.supportsWriteAccess]
+  );
+
   // 4. Seamless server-side initData authentication & first-visit welcome message flow
   useEffect(() => {
-    if (!env.isEitaa || !env.hasInitData || authStartedRef.current) return;
-    authStartedRef.current = true;
+    mountedRef.current = true;
 
-    let cancelled = false;
+    if (env.isEitaa && env.hasInitData && !authStartedRef.current) {
+      authStartedRef.current = true;
 
-    const runSeamlessAuthAndWelcome = async () => {
-      const initData = eitaaSdk.getInitData();
-      if (!initData) {
-        if (!cancelled) setAuthStatus('invalid');
-        return;
-      }
+      const runSeamlessAuthAndWelcome = async () => {
+        const initData = eitaaSdk.getInitData();
+        if (!initData) {
+          if (mountedRef.current) setAuthStatus('invalid');
+          return;
+        }
 
-      const authRes = await verifyEitaaInitData(initData);
-      if (cancelled) return;
+        const authRes = await verifyEitaaInitData(initData);
+        if (!mountedRef.current) return;
 
-      if (!authRes.ok || !authRes.sessionToken || !authRes.user) {
-        setAuthStatus(authRes.status);
-        return;
-      }
+        if (!authRes.ok || !authRes.sessionToken || !authRes.user) {
+          setAuthStatus(authRes.status);
+          return;
+        }
 
-      sessionTokenRef.current = authRes.sessionToken;
-      setVerifiedUser(authRes.user);
-      setAuthStatus('verified');
+        sessionTokenRef.current = authRes.sessionToken;
+        verifiedUserRef.current = authRes.user;
+        writePermissionGrantedRef.current = authRes.user.allowsWriteToPm;
+        setVerifiedUser(authRes.user);
+        setAuthStatus('verified');
 
-      // First-visit welcome message: only if server confirms it has not been sent yet
-      if (authRes.welcomeSent) {
-        return;
-      }
+        // First-visit welcome message: only if server confirms it has not been sent yet
+        if (authRes.welcomeSent) {
+          welcomeDoneRef.current = true;
+          setWelcomeAttempted(authRes.user.id);
+          setWelcomeStatus('already-sent');
+          setWelcomeError(null);
+          return;
+        }
 
-      let hasWritePermission = authRes.user.allowsWriteToPm;
-      if (!hasWritePermission && env.supportsWriteAccess && !getWelcomeAttempted(authRes.user.id)) {
-        setWelcomeAttempted(authRes.user.id);
-        hasWritePermission = await eitaaSdk.requestWriteAccess();
-      }
+        await runWelcomeFlow(authRes.user, authRes.sessionToken, false);
+      };
 
-      if (!hasWritePermission || cancelled) {
-        return;
-      }
-
-      const token = sessionTokenRef.current;
-      if (token) {
-        await requestEitaaWelcomeMessage(token);
-      }
-    };
-
-    void runSeamlessAuthAndWelcome();
+      void runSeamlessAuthAndWelcome();
+    }
 
     return () => {
-      cancelled = true;
+      mountedRef.current = false;
     };
-  }, [env.isEitaa, env.hasInitData, env.supportsWriteAccess]);
+  }, [env.isEitaa, env.hasInitData, runWelcomeFlow]);
+
+  const retryWelcomePermission = useCallback(async (): Promise<boolean> => {
+    const user = verifiedUserRef.current;
+    const token = sessionTokenRef.current;
+    if (!user || !token || welcomeDoneRef.current) {
+      return false;
+    }
+    return runWelcomeFlow(user, token, true);
+  }, [runWelcomeFlow]);
+
+  const canRetryWelcome =
+    authStatus === 'verified' &&
+    welcomeStatus !== 'sent' &&
+    welcomeStatus !== 'already-sent' &&
+    (welcomeStatus === 'send-failed' ||
+      ((welcomeStatus === 'permission-denied' || welcomeStatus === 'permission-retryable') &&
+        env.supportsWriteAccess));
 
   const addToHomeScreen = useCallback(() => {
     if (!env.supportsAddToHomeScreen) return false;
@@ -196,6 +337,10 @@ export function useEitaa({
     authStatus,
     verifiedUser,
     homeScreenStatus,
+    welcomeStatus,
+    welcomeError,
+    canRetryWelcome,
+    retryWelcomePermission,
     isVerifying: authStatus === 'checking',
     canAddToHomeScreen:
       env.isEitaa && env.supportsAddToHomeScreen && homeScreenStatus !== 'added',

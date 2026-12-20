@@ -292,34 +292,39 @@ export const eitaaSdk = {
     });
   },
 
-  /** Requests permission to send messages to the user via the official Eitaa SDK. */
-  requestWriteAccess(timeoutMs = 15000): Promise<boolean> {
+  /** Requests permission to send messages to the user with a detailed outcome for retry handling. */
+  requestWriteAccessDetailed(timeoutMs = 15000): Promise<'granted' | 'denied' | 'timeout' | 'error' | 'unsupported'> {
     const webApp = getActiveWebApp();
     if (!webApp || typeof webApp.requestWriteAccess !== 'function') {
-      return Promise.resolve(false);
+      return Promise.resolve('unsupported');
     }
     return new Promise((resolve) => {
       let settled = false;
       const timer = window.setTimeout(() => {
         if (!settled) {
           settled = true;
-          resolve(false);
+          resolve('timeout');
         }
       }, timeoutMs);
 
-      const finish = (granted: boolean) => {
+      const finish = (outcome: 'granted' | 'denied' | 'timeout' | 'error' | 'unsupported') => {
         if (settled) return;
         settled = true;
         window.clearTimeout(timer);
-        resolve(granted);
+        resolve(outcome);
       };
 
       try {
-        webApp.requestWriteAccess?.((granted) => finish(Boolean(granted)));
+        webApp.requestWriteAccess?.((granted) => finish(granted === true ? 'granted' : 'denied'));
       } catch {
-        finish(false);
+        finish('error');
       }
     });
+  },
+
+  /** Requests permission to send messages to the user via the official Eitaa SDK. */
+  async requestWriteAccess(timeoutMs = 15000): Promise<boolean> {
+    return (await this.requestWriteAccessDetailed(timeoutMs)) === 'granted';
   },
 
   /** Opens an internal Eitaa link safely without closing the mini app. */

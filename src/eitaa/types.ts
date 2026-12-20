@@ -156,6 +156,24 @@ export interface EitaaWelcomeResponse {
   message?: string;
 }
 
+export type EitaaWriteAccessOutcome =
+  | 'granted'
+  | 'denied'
+  | 'timeout'
+  | 'error'
+  | 'unsupported';
+
+export type EitaaWelcomeFlowStatus =
+  | 'idle'
+  | 'requesting-permission'
+  | 'sending'
+  | 'sent'
+  | 'already-sent'
+  | 'permission-denied'
+  | 'permission-retryable'
+  | 'send-failed'
+  | 'error';
+
 declare global {
   interface Window {
     Eitaa?: {

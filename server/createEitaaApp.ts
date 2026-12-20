@@ -1,155 +1,121 @@
-import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import express, { type Express, type Request, type Response } from 'express';
 import {
-  isSessionSecretConfigured,
-  issueSessionToken,
-  validateEitaaInitData,
-  verifySessionToken,
-} from './eitaaAuth.ts';
-import type { WelcomeStore } from './welcomeStoreTypes.ts';
+  createEitaaHandler,
+  type EitaaAppConfig,
+  type EitaaHandlerDeps,
+} from './eitaaHandler.ts';
 
-const EITAA_SEND_MESSAGE_URL = 'https://eitaayar.ir/api/app/sendMessage';
-const DEFAULT_MAX_AGE_SECONDS = 86400; // 24 hours
-const WELCOME_TEXT =
-  'سلام به **شانسکی** خوش آمدید! 🎲\n\nاز اینجا می‌توانید هر زمان سریع به گردونه شانس، تاس، شیر یا خط، قرعه‌کشی، عدد تصادفی و گروه‌بندی دسترسی داشته باشید.';
+export type { EitaaAppConfig };
+export type CreateEitaaAppDeps = EitaaHandlerDeps;
 
-export interface EitaaAppConfig {
-  appToken: string;
-  sessionSecret?: string;
-  allowedOriginsRaw?: string;
-  maxAgeSecondsRaw?: string | number;
-  isProduction: boolean;
-}
+const MAX_EXPRESS_BODY_BYTES = 16 * 1024;
 
-export interface CreateEitaaAppDeps {
-  getConfig: () => EitaaAppConfig;
-  getWelcomeStore: () => WelcomeStore | null;
-  fetchImpl?: typeof fetch;
-  /** Optional hook to verify storage/config readiness in health responses without exposing secrets. */
-  isStorageConfigured?: () => boolean;
-}
-
-function parseMaxAgeSeconds(raw: string | number | undefined): number {
-  const num = Number(raw);
-  if (Number.isFinite(num) && num >= 60 && num <= 60 * 60 * 24 * 7) {
-    return Math.floor(num);
-  }
-  return DEFAULT_MAX_AGE_SECONDS;
-}
-
-function parseAllowedOrigins(raw: string | undefined): Set<string> {
-  const set = new Set<string>();
-  if (!raw) return set;
-  for (const item of raw.split(',')) {
-    const trimmed = item.trim().replace(/\/+$/, '');
-    if (!trimmed) continue;
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.protocol === 'https:') {
-        set.add(parsed.origin);
+function toWebHeaders(req: Request): Headers {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        headers.append(key, item);
       }
-    } catch {
-      // Ignore invalid origin entries
+    } else {
+      headers.set(key, value);
     }
   }
-  return set;
+  return headers;
 }
 
-function extractClientIp(req: Request): string {
-  const cfIp = req.headers['cf-connecting-ip'];
-  if (typeof cfIp === 'string' && cfIp.trim().length > 0) {
-    return cfIp.trim().slice(0, 64);
+function readNodeRequestBody(
+  req: Request
+): Promise<{ ok: true; body: Uint8Array<ArrayBuffer> } | { ok: false }> {
+  return new Promise((resolve) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    let settled = false;
+
+    const finish = (
+      result: { ok: true; body: Uint8Array<ArrayBuffer> } | { ok: false }
+    ) => {
+      if (settled) return;
+      settled = true;
+      resolve(result);
+    };
+
+    req.on('data', (chunk: Buffer | string) => {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += buf.byteLength;
+      if (total > MAX_EXPRESS_BODY_BYTES) {
+        finish({ ok: false });
+        return;
+      }
+      chunks.push(buf);
+    });
+
+    req.on('end', () => {
+      const combined = Buffer.concat(chunks);
+      const body = new Uint8Array(new ArrayBuffer(combined.byteLength));
+      body.set(combined);
+      finish({ ok: true, body });
+    });
+
+    req.on('error', () => finish({ ok: false }));
+  });
+}
+
+function toWebRequest(req: Request, body?: Uint8Array<ArrayBuffer>): globalThis.Request {
+  const host = req.headers.host || 'localhost';
+  const protocol = req.protocol === 'https' ? 'https' : 'http';
+  const url = `${protocol}://${host}${req.originalUrl || req.url}`;
+  const method = req.method.toUpperCase();
+  const hasBody =
+    method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS' && body && body.byteLength > 0;
+
+  return new globalThis.Request(url, {
+    method,
+    headers: toWebHeaders(req),
+    body: hasBody ? body : undefined,
+  });
+}
+
+async function sendWebResponse(res: Response, webRes: globalThis.Response): Promise<void> {
+  res.status(webRes.status);
+  webRes.headers.forEach((value, key) => {
+    res.setHeader(key, value);
+  });
+  if (webRes.status === 204 || !webRes.body) {
+    res.end();
+    return;
   }
-  return (req.ip || req.socket?.remoteAddress || 'unknown').slice(0, 64);
+  const bytes = new Uint8Array(await webRes.arrayBuffer());
+  res.end(Buffer.from(bytes));
 }
 
 /**
- * Shared runtime-agnostic Express 4 app factory used by both:
- * - Local Node.js / Vite server (`server.ts`)
- * - Cloudflare Workers (`worker/index.ts` via `httpServerHandler`)
- *
- * Keeps zero dependency on `dotenv`, `vite`, or `node:fs`.
+ * Local Node.js / Vite Express adapter wrapping the shared Web Standards Eitaa API handler.
+ * Cloudflare Workers (`worker/index.ts`) calls `createEitaaHandler` directly without Express.
  */
 export function createEitaaApp(deps: CreateEitaaAppDeps): Express {
-  const fetchFn = deps.fetchImpl ?? fetch;
-
-  // Lightweight per-isolate/per-process sliding-window rate limiter
-  const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-
-  function rateLimit(bucketName: string, maxRequests: number, windowMs: number) {
-    return (req: Request, res: Response, next: NextFunction) => {
-      const ip = extractClientIp(req);
-      const key = `${bucketName}:${ip}`;
-      const now = Date.now();
-      const bucket = rateBuckets.get(key);
-
-      if (!bucket || now >= bucket.resetAt) {
-        rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
-        next();
-        return;
-      }
-
-      if (bucket.count >= maxRequests) {
-        res.status(429).json({
-          ok: false,
-          message: 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.',
-        });
-        return;
-      }
-
-      bucket.count += 1;
-      next();
-    };
-  }
-
-  function ensureServerConfigured(res: Response): EitaaAppConfig | null {
-    const config = deps.getConfig();
-    const appToken = config.appToken.trim();
-    if (!appToken) {
-      res.status(503).json({
-        ok: false,
-        status: 'unconfigured',
-        message: 'توکن سرور ایتا (EITAA_APP_TOKEN) هنوز تنظیم نشده است.',
-      });
-      return null;
-    }
-
-    if (config.isProduction && !isSessionSecretConfigured(config.sessionSecret)) {
-      res.status(503).json({
-        ok: false,
-        status: 'unconfigured',
-        message: 'کلید امن نشست سرور (EITAA_SESSION_SECRET) در محیط تولید تنظیم نشده است.',
-      });
-      return null;
-    }
-
-    return {
-      ...config,
-      appToken,
-    };
-  }
-
+  const handler = createEitaaHandler(deps);
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
-  // Explicitly avoid X-Frame-Options: sameorigin and CSP frame-ancestors 'self'
-  // so Eitaa Web can embed the Mini App inside its iframe as required.
+  // Apply security & CORS headers across routes and handle OPTIONS preflight cleanly
   app.use((req, res, next) => {
+    const webReq = new globalThis.Request(
+      `${req.protocol === 'https' ? 'https' : 'http'}://${req.headers.host || 'localhost'}${req.originalUrl || req.url}`,
+      {
+        method: req.method.toUpperCase(),
+        headers: toWebHeaders(req),
+      }
+    );
+    const baseHeaders = handler.buildBaseHeaders(webReq, deps.getConfig());
     res.removeHeader('X-Frame-Options');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    baseHeaders.forEach((value, key) => {
+      res.setHeader(key, value);
+    });
 
-    const config = deps.getConfig();
-    const allowedOrigins = parseAllowedOrigins(config.allowedOriginsRaw);
-    const origin = req.headers.origin;
-    if (origin && allowedOrigins.has(origin)) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
-    }
-
-    if (req.method === 'OPTIONS') {
+    if (req.method.toUpperCase() === 'OPTIONS') {
       res.status(204).end();
       return;
     }
@@ -157,204 +123,36 @@ export function createEitaaApp(deps: CreateEitaaAppDeps): Express {
     next();
   });
 
-  app.use(express.json({ limit: '16kb' }));
+  // Delegate all `/api` and `/api/*` routes directly to the shared Web Standards handler
+  app.all(/^\/api(\/.*)?$/, async (req, res) => {
+    const method = req.method.toUpperCase();
+    let body: Uint8Array<ArrayBuffer> | undefined;
 
-  // Health check (reports readiness booleans only; never exposes secrets or token values)
-  app.get('/api/eitaa/health', (_req, res) => {
-    const config = deps.getConfig();
-    const tokenConfigured = Boolean(config.appToken.trim());
-    const sessionSecretConfigured = isSessionSecretConfigured(config.sessionSecret);
-    const sessionReady = !config.isProduction || sessionSecretConfigured;
-    const storageConfigured = deps.isStorageConfigured
-      ? deps.isStorageConfigured()
-      : Boolean(deps.getWelcomeStore());
-
-    res.json({
-      ok: true,
-      configured: tokenConfigured && sessionReady && storageConfigured,
-      sessionSecretConfigured,
-      storageConfigured,
-    });
-  });
-
-  // Verify Eitaa initData strictly on the server (HMAC-SHA256 + auth_date)
-  app.post('/api/eitaa/auth', rateLimit('auth', 30, 60_000), async (req, res) => {
-    const config = ensureServerConfigured(res);
-    if (!config) return;
-
-    const initData = typeof req.body?.initData === 'string' ? req.body.initData.trim() : '';
-    const result = validateEitaaInitData(
-      initData,
-      config.appToken,
-      parseMaxAgeSeconds(config.maxAgeSecondsRaw)
-    );
-
-    if (!result.ok) {
-      res.status(401).json({
-        ok: false,
-        status: 'invalid',
-        message: 'داده‌های ورود ایتا معتبر نیستند یا منقضی شده‌اند.',
-      });
-      return;
-    }
-
-    const sessionToken = issueSessionToken(
-      result.user.id,
-      config.sessionSecret,
-      config.isProduction
-    );
-
-    let welcomeSent = false;
-    const store = deps.getWelcomeStore();
-    if (store) {
-      try {
-        welcomeSent = await store.hasSent(result.user.id);
-      } catch {
-        // Keep auth functional even if welcome storage lookup briefly fails
-        welcomeSent = false;
-      }
-    }
-
-    res.json({
-      ok: true,
-      status: 'verified',
-      sessionToken,
-      user: result.user,
-      welcomeSent,
-    });
-  });
-
-  // Send official first-visit welcome message via Eitaa API (ownership-guarded atomic deduplication)
-  app.post('/api/eitaa/welcome', rateLimit('welcome', 10, 60_000), async (req, res) => {
-    const config = ensureServerConfigured(res);
-    if (!config) return;
-
-    const store = deps.getWelcomeStore();
-    if (!store) {
-      res.status(503).json({
-        ok: false,
-        status: 'unconfigured',
-        message: 'ذخیره‌سازی وضعیت پیام خوش‌آمدگویی (D1) هنوز پیکربندی نشده است.',
-      });
-      return;
-    }
-
-    const authHeader = req.headers.authorization || '';
-    const match = /^Bearer\s+(.+)$/i.exec(authHeader);
-    if (!match) {
-      res.status(401).json({
-        ok: false,
-        status: 'forbidden',
-        message: 'نشست معتبر ارسال نشده است.',
-      });
-      return;
-    }
-
-    const session = verifySessionToken(
-      match[1].trim(),
-      config.sessionSecret,
-      config.isProduction
-    );
-    if (!session.ok) {
-      res.status(401).json({
-        ok: false,
-        status: 'forbidden',
-        message: 'نشست معتبر نیست یا منقضی شده است.',
-      });
-      return;
-    }
-
-    let claimResult;
-    try {
-      claimResult = await store.claim(session.userId);
-    } catch {
-      res.status(503).json({
-        ok: false,
-        status: 'failed',
-        message: 'دسترسی به ذخیره‌سازی وضعیت پیام خوش‌آمدگویی ممکن نشد.',
-      });
-      return;
-    }
-
-    if (claimResult.state === 'already-sent' || claimResult.state === 'in-flight') {
-      res.json({
-        ok: true,
-        alreadySent: true,
-        status: 'already-sent',
-      });
-      return;
-    }
-
-    const { claimId } = claimResult;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
-
-    try {
-      const apiRes = await fetchFn(EITAA_SEND_MESSAGE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          token: config.appToken,
-          chat_id: session.userId,
-          text: WELCOME_TEXT,
-        }),
-        signal: controller.signal,
-      });
-
-      let payload: { ok?: boolean; description?: string } | null = null;
-      try {
-        payload = (await apiRes.json()) as { ok?: boolean; description?: string };
-      } catch {
-        payload = null;
-      }
-
-      if (apiRes.ok && payload?.ok !== false) {
-        try {
-          await store.markSent(session.userId, claimId);
-        } catch {
-          // Do not release a claim after Eitaa already accepted the send; leave pending until lease expiry
-        }
+    if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+      const readResult = await readNodeRequestBody(req);
+      if (!readResult.ok) {
+        const webReq = toWebRequest(req);
+        const baseHeaders = handler.buildBaseHeaders(webReq, deps.getConfig());
+        res.status(413);
+        baseHeaders.forEach((value, key) => res.setHeader(key, value));
         res.json({
-          ok: true,
-          alreadySent: false,
-          status: 'sent',
+          ok: false,
+          status: 'invalid',
+          message: 'حجم درخواست بیش از حد مجاز است.',
         });
         return;
       }
-
-      // Definite non-accepted response from Eitaa API: safely release ONLY our own claim
-      try {
-        await store.releaseClaim(session.userId, claimId);
-      } catch {
-        // Ignore cleanup failure; lease will expire safely
-      }
-
-      res.status(502).json({
-        ok: false,
-        status: 'failed',
-        message: 'ارسال پیام توسط سرویس ایتا پذیرفته نشد.',
-      });
-    } catch {
-      // Network/timeout failure: release ONLY our own claim so a retry is possible cleanly
-      try {
-        await store.releaseClaim(session.userId, claimId);
-      } catch {
-        // Ignore cleanup failure; lease will expire safely
-      }
-
-      res.status(502).json({
-        ok: false,
-        status: 'failed',
-        message: 'ارتباط با سرویس ارسال پیام ایتا برقرار نشد.',
-      });
-    } finally {
-      clearTimeout(timeout);
+      body = readResult.body;
     }
-  });
 
-  // Unknown API routes return clean JSON 404
-  app.all('/api/*', (_req, res) => {
-    res.status(404).json({ ok: false, message: 'مسیر API یافت نشد.' });
+    const webReq = toWebRequest(req, body);
+    const fallbackIp = req.ip || req.socket?.remoteAddress || 'unknown';
+    const webRes = await handler.handleApiRequest(webReq, deps, fallbackIp);
+    if (!webRes) {
+      res.status(404).json({ ok: false, message: 'مسیر API یافت نشد.' });
+      return;
+    }
+    await sendWebResponse(res, webRes);
   });
 
   return app;

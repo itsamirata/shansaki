@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "shanski-welcome-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "a865c290-aec6-47db-be49-798448883d90",
       "migrations_dir": "migrations"
     }
   ]

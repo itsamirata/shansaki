@@ -502,20 +502,52 @@
   }
 }
 
+.app-viewport-min-h {
+  min-height: var(--eitaa-viewport-stable-height, 100dvh);
+}
+
 .safe-top-offset {
-  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-top: max(
+    0.75rem,
+    env(safe-area-inset-top),
+    calc(var(--eitaa-safe-top, 0px) + var(--eitaa-content-safe-top, 0px))
+  );
 }
 
 .main-top-clearance {
-  padding-top: calc(max(0.75rem, env(safe-area-inset-top)) + 76px);
+  padding-top: calc(
+    max(
+      0.75rem,
+      env(safe-area-inset-top),
+      calc(var(--eitaa-safe-top, 0px) + var(--eitaa-content-safe-top, 0px))
+    ) + 76px
+  );
 }
 
 .safe-bottom-offset {
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  bottom: max(
+    0.75rem,
+    env(safe-area-inset-bottom),
+    calc(var(--eitaa-safe-bottom, 0px) + var(--eitaa-content-safe-bottom, 0px))
+  );
+}
+
+.main-bottom-clearance {
+  padding-bottom: calc(
+    max(
+      0.75rem,
+      env(safe-area-inset-bottom),
+      calc(var(--eitaa-safe-bottom, 0px) + var(--eitaa-content-safe-bottom, 0px))
+    ) + 100px
+  );
 }
 
 .pb-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-bottom: max(
+    0.5rem,
+    env(safe-area-inset-bottom),
+    calc(var(--eitaa-safe-bottom, 0px) + var(--eitaa-content-safe-bottom, 0px))
+  );
 }
 
 .tabular-nums {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shanski-cache-v1';
+const CACHE_NAME = 'shanski-cache-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,14 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Never cache the official Eitaa SDK script or backend API routes
+  if (
+    url.hostname === 'developer.eitaa.com' ||
+    url.pathname.startsWith('/api/')
+  ) {
+    return;
+  }
 
   // Cache Google Fonts aggressively so Persian typography stays crisp offline
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {

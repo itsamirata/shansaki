@@ -5,14 +5,20 @@ import { Modal } from './ui/Modal';
 
 interface PWAInstallButtonProps {
   variant?: 'card' | 'compact';
+  isEitaa?: boolean;
   onNotify?: (msg: string) => void;
 }
 
-export function PWAInstallButton({ variant = 'compact', onNotify }: PWAInstallButtonProps) {
+export function PWAInstallButton({
+  variant = 'compact',
+  isEitaa = false,
+  onNotify,
+}: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
 
-  if (isInstalled) return null;
+  // Browser PWA install UI is disabled inside Eitaa Mini App
+  if (isEitaa || isInstalled) return null;
 
   const handleInstallClick = async () => {
     const ok = await install();

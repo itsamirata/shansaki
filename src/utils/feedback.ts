@@ -1,3 +1,4 @@
+import { eitaaSdk } from '../eitaa/sdk';
 import type { AppSettings } from '../types/app';
 
 let audioCtx: AudioContext | null = null;
@@ -41,11 +42,13 @@ export function playTick(settings: AppSettings, pitch = 680): void {
       }
     }
   }
-  if (settings.hapticEnabled && typeof navigator !== 'undefined' && navigator.vibrate) {
-    try {
-      navigator.vibrate(10);
-    } catch {
-      // ignore
+  if (settings.hapticEnabled) {
+    if (!eitaaSdk.hapticSelection() && typeof navigator !== 'undefined' && navigator.vibrate) {
+      try {
+        navigator.vibrate(10);
+      } catch {
+        // ignore
+      }
     }
   }
 }
@@ -74,21 +77,25 @@ export function playWin(settings: AppSettings): void {
       });
     }
   }
-  if (settings.hapticEnabled && typeof navigator !== 'undefined' && navigator.vibrate) {
-    try {
-      navigator.vibrate([25, 45, 35]);
-    } catch {
-      // ignore
+  if (settings.hapticEnabled) {
+    if (!eitaaSdk.hapticNotification('success') && typeof navigator !== 'undefined' && navigator.vibrate) {
+      try {
+        navigator.vibrate([25, 45, 35]);
+      } catch {
+        // ignore
+      }
     }
   }
 }
 
 export function vibrateLight(settings: AppSettings, ms = 16): void {
-  if (settings.hapticEnabled && typeof navigator !== 'undefined' && navigator.vibrate) {
-    try {
-      navigator.vibrate(ms);
-    } catch {
-      // ignore
+  if (settings.hapticEnabled) {
+    if (!eitaaSdk.hapticImpact('light') && typeof navigator !== 'undefined' && navigator.vibrate) {
+      try {
+        navigator.vibrate(ms);
+      } catch {
+        // ignore
+      }
     }
   }
 }

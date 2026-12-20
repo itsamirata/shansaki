@@ -1,4 +1,4 @@
-import { Moon, RotateCcw, Sun, Trash2 } from 'lucide-react';
+import { Moon, RotateCcw, Smartphone, Sun, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { AppSettings, AppTheme } from '../../types/app';
 import { toPersianDigits } from '../../utils/random';
@@ -9,6 +9,8 @@ interface SettingsViewProps {
   settings: AppSettings;
   historyCount: number;
   favoritesCount: number;
+  canAddToHomeScreen?: boolean;
+  onAddToHomeScreen?: () => void;
   onUpdateSettings: (next: AppSettings) => void;
   onClearHistory: () => void;
   onResetAll: () => void;
@@ -19,6 +21,8 @@ export function SettingsView({
   settings,
   historyCount,
   favoritesCount,
+  canAddToHomeScreen = false,
+  onAddToHomeScreen,
   onUpdateSettings,
   onClearHistory,
   onResetAll,
@@ -114,6 +118,17 @@ export function SettingsView({
           <span>بازنشانی کامل تنظیمات و فهرست‌ها</span>
           <RotateCcw className="w-4 h-4" />
         </button>
+
+        {canAddToHomeScreen && onAddToHomeScreen && (
+          <button
+            type="button"
+            onClick={onAddToHomeScreen}
+            className="btn-ghost w-full min-h-[48px] rounded-2xl px-4 text-sm font-medium text-theme-accent inline-flex items-center justify-between"
+          >
+            <span>افزودن میانبر به صفحه اصلی</span>
+            <Smartphone className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* About Developer — Unither Studio */}

@@ -30,6 +30,7 @@ import {
   type SavedToolState,
   type ToolId,
 } from './types/app';
+import { useEitaa } from './hooks/useEitaa';
 import { vibrateLight } from './utils/feedback';
 import { loadJSON, saveJSON, STORAGE_KEYS } from './utils/storage';
 
@@ -180,8 +181,68 @@ export default function App() {
 
   const handleToggleTheme = useCallback(() => {
     vibrateLight(settings, 8);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.themeManual, '1');
+    } catch {
+      // ignore
+    }
     setSettings((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }));
   }, [settings]);
+
+  const handleUpdateSettings = useCallback(
+    (next: AppSettings) => {
+      if (next.theme !== settings.theme) {
+        try {
+          window.localStorage.setItem(STORAGE_KEYS.themeManual, '1');
+        } catch {
+          // ignore
+        }
+      }
+      setSettings(next);
+    },
+    [settings.theme]
+  );
+
+  const handleSystemThemeChange = useCallback((scheme: 'light' | 'dark') => {
+    setSettings((prev) => (prev.theme === scheme ? prev : { ...prev, theme: scheme }));
+  }, []);
+
+  const hasManualThemeOverride = useCallback(() => {
+    try {
+      return window.localStorage.getItem(STORAGE_KEYS.themeManual) === '1';
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const handleEitaaBack = useCallback(() => {
+    if (floatingResult) {
+      setFloatingResult(null);
+      return;
+    }
+    if (activeTool) {
+      handleBack();
+      return;
+    }
+    if (activeTab !== 'home') {
+      navigateToTab('home');
+    }
+  }, [floatingResult, activeTool, activeTab, handleBack, navigateToTab]);
+
+  const eitaa = useEitaa({
+    showBackButton: Boolean(floatingResult || activeTool || activeTab !== 'home'),
+    onBack: handleEitaaBack,
+    theme: settings.theme,
+    onSystemThemeChange: handleSystemThemeChange,
+    hasManualThemeOverride,
+  });
+
+  const handleAddToHomeScreen = useCallback(() => {
+    const ok = eitaa.addToHomeScreen();
+    if (ok) {
+      showToast('درخواست افزودن به صفحه اصلی ارسال شد');
+    }
+  }, [eitaa, showToast]);
 
   const handleDeleteHistory = useCallback((id: string) => {
     setHistory((prev) => prev.filter((item) => item.id !== id));
@@ -243,8 +304,32 @@ export default function App() {
   };
 
   return (
-    <div className="shanski-bg min-h-[100dvh] flex flex-col text-theme-primary">
+    <div className="shanski-bg app-viewport-min-h flex flex-col text-theme-primary">
       <ConfettiBurst triggerKey={confettiKey} />
+
+      {/* Seamless Eitaa initData check gate — shown briefly ONLY inside Eitaa with initData */}
+      {eitaa.isVerifying && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-[120] overlay-backdrop flex items-center justify-center p-6"
+        >
+          <div className="liquid-modal w-full max-w-xs p-6 flex flex-col items-center text-center gap-3">
+            <img
+              src="./icon.svg"
+              alt=""
+              aria-hidden="true"
+              className="relative z-10 w-12 h-12 rounded-2xl shadow-md"
+            />
+            <div className="relative z-10 text-base font-extrabold text-theme-primary">
+              شانسکی
+            </div>
+            <div className="relative z-10 text-xs text-theme-secondary">
+              در حال آماده‌سازی در ایتا...
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Top Floating Liquid Glass Header Island — Fixed so it never moves on scroll */}
       <div className="fixed inset-x-0 top-0 z-40 safe-top-offset px-3 sm:px-6 pointer-events-none">
@@ -308,7 +393,11 @@ export default function App() {
                   onToggle={() => handleToggleFavorite(activeToolMeta.id)}
                 />
               ) : (
-                <PWAInstallButton variant="compact" onNotify={showToast} />
+                <PWAInstallButton
+                  variant="compact"
+                  isEitaa={eitaa.env.isEitaa}
+                  onNotify={showToast}
+                />
               )}
             </div>
           </header>
@@ -316,7 +405,7 @@ export default function App() {
       </div>
 
       {/* Main Content Workspace — generous padding so nothing ever hides under fixed islands */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 main-top-clearance pb-28">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 main-top-clearance main-bottom-clearance">
         {activeTool ? (
           <div className="animate-result-pop">{renderActiveTool()}</div>
         ) : activeTab === 'home' ? (
@@ -344,7 +433,9 @@ export default function App() {
             settings={settings}
             historyCount={history.length}
             favoritesCount={favorites.length}
-            onUpdateSettings={setSettings}
+            canAddToHomeScreen={eitaa.canAddToHomeScreen}
+            onAddToHomeScreen={handleAddToHomeScreen}
+            onUpdateSettings={handleUpdateSettings}
             onClearHistory={handleClearHistory}
             onResetAll={handleResetAll}
             onNotify={showToast}

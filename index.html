@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>شانسکی — جعبه‌ابزار انتخاب تصادفی</title>
     <meta name="description" content="یه انتخاب رو بسپار به شانس! جعبه‌ابزار فارسی و موبایل‌محور برای گردونه شانس، تاس، شیر یا خط، قرعه‌کشی، عدد تصادفی و گروه‌بندی." />
@@ -26,8 +27,15 @@
     <script>
       (function () {
         try {
+          var manual = localStorage.getItem('shanski_theme_manual_v1') === '1';
           var raw = localStorage.getItem('shanski_settings_v1');
-          var theme = raw ? JSON.parse(raw).theme : 'dark';
+          var savedTheme = raw ? JSON.parse(raw).theme : null;
+          var eitaaApp = window.Eitaa && window.Eitaa.WebApp;
+          var hasEitaaContext = eitaaApp && (eitaaApp.initData || (eitaaApp.platform && eitaaApp.platform !== 'unknown'));
+          var eitaaScheme = hasEitaaContext && (eitaaApp.colorScheme === 'light' || eitaaApp.colorScheme === 'dark') ? eitaaApp.colorScheme : null;
+          var theme = manual && (savedTheme === 'light' || savedTheme === 'dark')
+            ? savedTheme
+            : (eitaaScheme || savedTheme || 'dark');
           if (theme === 'light') {
             document.documentElement.classList.remove('dark');
             var meta = document.querySelector('meta[name="theme-color"]');

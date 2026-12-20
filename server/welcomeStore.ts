@@ -1,6 +1,8 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashUserIdForStorage } from './eitaaAuth.ts';
+import type { WelcomeClaimResult, WelcomeStore } from './welcomeStoreTypes.ts';
 
 /**
  * Welcome-message deduplication store.
@@ -106,3 +108,42 @@ export async function runWithWelcomeLock<T>(
     inFlightUsers.delete(key);
   }
 }
+
+const activeLocalClaims = new Map<string, string>();
+
+/**
+ * Adapter conforming to WelcomeStore so server.ts can share createEitaaApp with the Worker.
+ */
+export function createLocalWelcomeStore(): WelcomeStore {
+  return {
+    async hasSent(userId: number): Promise<boolean> {
+      return hasWelcomeBeenSent(userId);
+    },
+    async claim(userId: number): Promise<WelcomeClaimResult> {
+      if (hasWelcomeBeenSent(userId)) {
+        return { state: 'already-sent' };
+      }
+      const key = hashUserIdForStorage(userId);
+      if (activeLocalClaims.has(key)) {
+        return { state: 'in-flight' };
+      }
+      const claimId = crypto.randomUUID();
+      activeLocalClaims.set(key, claimId);
+      return { state: 'claimed', claimId };
+    },
+    async markSent(userId: number, claimId: string): Promise<boolean> {
+      const key = hashUserIdForStorage(userId);
+      if (activeLocalClaims.get(key) !== claimId) return false;
+      activeLocalClaims.delete(key);
+      markWelcomeSent(userId);
+      return true;
+    },
+    async releaseClaim(userId: number, claimId: string): Promise<boolean> {
+      const key = hashUserIdForStorage(userId);
+      if (activeLocalClaims.get(key) !== claimId) return false;
+      activeLocalClaims.delete(key);
+      return true;
+    },
+  };
+}
+

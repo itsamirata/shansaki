@@ -36,21 +36,24 @@ const MIN_SESSION_SECRET_LENGTH = 16;
 // Only used in non-production local development when EITAA_SESSION_SECRET is unset
 let devFallbackSessionSecret: Buffer | null = null;
 
-function isProductionEnv(): boolean {
+function isProductionEnv(isProductionOverride?: boolean): boolean {
+  if (typeof isProductionOverride === 'boolean') return isProductionOverride;
   return process.env.NODE_ENV === 'production';
 }
 
-export function isSessionSecretConfigured(): boolean {
-  const fromEnv = process.env.EITAA_SESSION_SECRET?.trim();
+export function isSessionSecretConfigured(explicitSecret?: string): boolean {
+  const raw = explicitSecret !== undefined ? explicitSecret : process.env.EITAA_SESSION_SECRET;
+  const fromEnv = raw?.trim();
   return Boolean(fromEnv && fromEnv.length >= MIN_SESSION_SECRET_LENGTH);
 }
 
-function getSessionSecret(): Buffer {
-  const fromEnv = process.env.EITAA_SESSION_SECRET?.trim();
+function getSessionSecret(explicitSecret?: string, isProductionOverride?: boolean): Buffer {
+  const raw = explicitSecret !== undefined ? explicitSecret : process.env.EITAA_SESSION_SECRET;
+  const fromEnv = raw?.trim();
   if (fromEnv && fromEnv.length >= MIN_SESSION_SECRET_LENGTH) {
     return crypto.createHash('sha256').update(fromEnv).digest();
   }
-  if (isProductionEnv()) {
+  if (isProductionEnv(isProductionOverride)) {
     throw new Error('EITAA_SESSION_SECRET must be set (min 16 characters) in production.');
   }
   if (!devFallbackSessionSecret) {
@@ -168,29 +171,39 @@ interface SessionPayload {
   exp: number;
 }
 
-export function issueSessionToken(userId: number): string {
+export function issueSessionToken(
+  userId: number,
+  explicitSecret?: string,
+  isProductionOverride?: boolean
+): string {
   const payload: SessionPayload = {
     uid: userId,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = crypto
-    .createHmac('sha256', getSessionSecret())
+    .createHmac('sha256', getSessionSecret(explicitSecret, isProductionOverride))
     .update(encodedPayload)
     .digest('base64url');
   return `${encodedPayload}.${sig}`;
 }
 
-export function verifySessionToken(token: string): { ok: true; userId: number } | { ok: false } {
+export function verifySessionToken(
+  token: string,
+  explicitSecret?: string,
+  isProductionOverride?: boolean
+): { ok: true; userId: number } | { ok: false } {
   if (!token || typeof token !== 'string' || token.length > 512) return { ok: false };
-  if (isProductionEnv() && !isSessionSecretConfigured()) return { ok: false };
+  if (isProductionEnv(isProductionOverride) && !isSessionSecretConfigured(explicitSecret)) {
+    return { ok: false };
+  }
   const parts = token.split('.');
   if (parts.length !== 2) return { ok: false };
   const [encodedPayload, receivedSig] = parts;
   if (!encodedPayload || !receivedSig) return { ok: false };
 
   const expectedSig = crypto
-    .createHmac('sha256', getSessionSecret())
+    .createHmac('sha256', getSessionSecret(explicitSecret, isProductionOverride))
     .update(encodedPayload)
     .digest('base64url');
 

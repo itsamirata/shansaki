@@ -29,25 +29,37 @@
         try {
           var manual = localStorage.getItem('shanski_theme_manual_v1') === '1';
           var raw = localStorage.getItem('shanski_settings_v1');
-          var savedTheme = raw ? JSON.parse(raw).theme : null;
+          var parsedSettings = raw ? JSON.parse(raw) : null;
+          var savedTheme = parsedSettings ? parsedSettings.theme : null;
+          var savedPalette = parsedSettings ? parsedSettings.palette : 'cyan';
+          var canvasMap = {
+            cyan: { light: '#eef4fb', dark: '#070b14' },
+            violet: { light: '#f4f1fb', dark: '#0c0817' },
+            rose: { light: '#fbf1f5', dark: '#140910' },
+            emerald: { light: '#eef7f3', dark: '#06120e' },
+            amber: { light: '#fcf5ec', dark: '#140c06' },
+            crimson: { light: '#fbf0f1', dark: '#15080a' }
+          };
+          var validPalette = canvasMap[savedPalette] ? savedPalette : 'cyan';
           var eitaaApp = window.Eitaa && window.Eitaa.WebApp;
           var hasEitaaContext = eitaaApp && (eitaaApp.initData || (eitaaApp.platform && eitaaApp.platform !== 'unknown'));
           var eitaaScheme = hasEitaaContext && (eitaaApp.colorScheme === 'light' || eitaaApp.colorScheme === 'dark') ? eitaaApp.colorScheme : null;
           var theme = manual && (savedTheme === 'light' || savedTheme === 'dark')
             ? savedTheme
             : (eitaaScheme || savedTheme || 'dark');
+          document.documentElement.setAttribute('data-palette', validPalette);
           if (theme === 'light') {
             document.documentElement.classList.remove('dark');
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#eef4fb');
           } else {
             document.documentElement.classList.add('dark');
           }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', canvasMap[validPalette][theme]);
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="antialiased selection:bg-cyan-400/30">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

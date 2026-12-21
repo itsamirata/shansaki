@@ -20,9 +20,9 @@ export function ToggleSwitch({ label, description, checked, onChange }: ToggleSw
       </div>
       <span
         aria-hidden="true"
-        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-200 ${
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-all duration-200 ${
           checked
-            ? 'bg-gradient-to-l from-cyan-400 to-blue-500 border-cyan-300/60'
+            ? 'toggle-track-on'
             : 'bg-slate-300/80 dark:bg-slate-800/80 border-slate-400/30 dark:border-white/15'
         }`}
       >

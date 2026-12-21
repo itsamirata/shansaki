@@ -1,3 +1,5 @@
+import type { AppPaletteId } from '../data/palettes';
+
 export type ToolId =
   | 'wheel'
   | 'dice'
@@ -17,6 +19,7 @@ export type NavTab = 'home' | 'favorites' | 'history' | 'settings';
 export type ToolCategory = 'primary' | 'more';
 
 export type AppTheme = 'dark' | 'light';
+export type { AppPaletteId };
 
 export interface ToolMeta {
   id: ToolId;
@@ -40,6 +43,7 @@ export interface AppSettings {
   soundEnabled: boolean;
   hapticEnabled: boolean;
   theme: AppTheme;
+  palette: AppPaletteId;
 }
 
 export interface SavedToolState {
@@ -71,6 +75,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   soundEnabled: true,
   hapticEnabled: true,
   theme: 'dark',
+  palette: 'cyan',
 };
 
 export const DEFAULT_TOOL_STATE: SavedToolState = {

@@ -6,11 +6,24 @@
 }
 
 /* =====================================================================
-   Semantic Design Tokens — Light & Dark Liquid Glass System
+   Motion Tokens — Crisp, Natural, Low-Latency Curves
    ===================================================================== */
 :root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-normal: 220ms;
+  --dur-smooth: 280ms;
+}
+
+/* =====================================================================
+   Semantic Base Tokens (Shared Geometry & Neutral Structure)
+   Default Palette: Cyan (فیروزه‌ای)
+   ===================================================================== */
+:root,
+:root[data-palette="cyan"] {
   --bg-canvas: #eef4fb;
-  --bg-mesh-1: rgba(6, 182, 212, 0.16);
+  --bg-mesh-1: rgba(6, 182, 212, 0.17);
   --bg-mesh-2: rgba(139, 92, 246, 0.14);
   --bg-mesh-3: rgba(59, 130, 246, 0.14);
 
@@ -18,70 +31,118 @@
   --text-secondary: #475569;
   --text-muted: #64748b;
   --text-accent: #0284c7;
+  --text-accent-2: #6d28d9;
 
-  /* Panel surface */
-  --panel-bg: rgba(255, 255, 255, 0.78);
-  --panel-bg-grad-a: rgba(255, 255, 255, 0.84);
-  --panel-bg-grad-b: rgba(241, 247, 255, 0.62);
-  --panel-border: rgba(15, 23, 42, 0.09);
-  --panel-border-hover: rgba(14, 165, 233, 0.32);
-  --panel-highlight: rgba(255, 255, 255, 0.95);
-  --panel-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --panel-bg: rgba(255, 255, 255, 0.8);
+  --panel-bg-grad-a: rgba(255, 255, 255, 0.86);
+  --panel-bg-grad-b: rgba(241, 247, 255, 0.66);
+  --panel-border: rgba(15, 23, 42, 0.085);
+  --panel-border-hover: rgba(14, 165, 233, 0.36);
+  --panel-highlight: rgba(255, 255, 255, 0.96);
+  --panel-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.15), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
 
-  /* Floating Header & Footer Liquid Glass Islands (identical tokens) */
-  --island-bg-fallback: rgba(255, 255, 255, 0.9);
-  --island-bg-top: rgba(255, 255, 255, 0.74);
-  --island-bg-bottom: rgba(238, 246, 255, 0.54);
-  --island-border: rgba(255, 255, 255, 0.88);
-  --island-outline: rgba(15, 23, 42, 0.09);
-  --island-specular: rgba(255, 255, 255, 0.95);
-  --island-inner-glow: rgba(34, 211, 238, 0.12);
+  --island-bg-fallback: rgba(255, 255, 255, 0.92);
+  --island-bg-top: rgba(255, 255, 255, 0.78);
+  --island-bg-bottom: rgba(238, 246, 255, 0.58);
+  --island-border: rgba(255, 255, 255, 0.9);
+  --island-outline: rgba(15, 23, 42, 0.085);
+  --island-specular: rgba(255, 255, 255, 0.96);
+  --island-inner-glow: rgba(34, 211, 238, 0.13);
   --island-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
     inset 0 -1px 0 rgba(15, 23, 42, 0.05),
-    0 16px 38px -12px rgba(15, 23, 42, 0.18),
-    0 4px 12px -4px rgba(59, 130, 246, 0.1);
-  --island-active-bg: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.16));
-  --island-active-border: rgba(14, 165, 233, 0.34);
+    0 16px 38px -12px rgba(15, 23, 42, 0.17),
+    0 4px 12px -4px rgba(59, 130, 246, 0.11);
+  --island-active-bg: linear-gradient(135deg, rgba(6, 182, 212, 0.19), rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.15));
+  --island-active-border: rgba(14, 165, 233, 0.36);
   --island-active-text: #0369a1;
 
-  /* Popups & Modals — higher frosted opacity in Light Theme for crisp readability */
   --modal-bg-fallback: rgba(250, 252, 255, 0.96);
-  --modal-bg-top: rgba(255, 255, 255, 0.92);
-  --modal-bg-bottom: rgba(243, 247, 253, 0.85);
-  --modal-border: rgba(255, 255, 255, 0.95);
+  --modal-bg-top: rgba(255, 255, 255, 0.93);
+  --modal-bg-bottom: rgba(243, 247, 253, 0.86);
+  --modal-border: rgba(255, 255, 255, 0.96);
   --modal-outline: rgba(15, 23, 42, 0.12);
   --modal-specular: rgba(255, 255, 255, 0.98);
-  --modal-inner-glow: rgba(34, 211, 238, 0.08);
+  --modal-inner-glow: rgba(34, 211, 238, 0.09);
   --modal-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
     inset 0 -1px 0 rgba(15, 23, 42, 0.06),
-    0 22px 48px -14px rgba(15, 23, 42, 0.24),
+    0 24px 52px -14px rgba(15, 23, 42, 0.24),
     0 6px 16px -6px rgba(59, 130, 246, 0.12);
 
-  /* Sub-surfaces & controls */
-  --subtle-bg: rgba(15, 23, 42, 0.045);
-  --subtle-bg-hover: rgba(15, 23, 42, 0.08);
+  --subtle-bg: rgba(15, 23, 42, 0.042);
+  --subtle-bg-hover: rgba(15, 23, 42, 0.075);
   --subtle-border: rgba(15, 23, 42, 0.08);
   --divider-color: rgba(15, 23, 42, 0.08);
 
-  --input-bg: rgba(255, 255, 255, 0.82);
+  --input-bg: rgba(255, 255, 255, 0.85);
   --input-bg-focus: #ffffff;
   --input-border: rgba(15, 23, 42, 0.14);
   --input-placeholder: #94a3b8;
 
-  --ghost-bg: rgba(255, 255, 255, 0.65);
-  --ghost-bg-hover: rgba(255, 255, 255, 0.92);
-  --ghost-border: rgba(15, 23, 42, 0.12);
+  --ghost-bg: rgba(255, 255, 255, 0.68);
+  --ghost-bg-hover: rgba(255, 255, 255, 0.94);
+  --ghost-border: rgba(15, 23, 42, 0.11);
   --ghost-text: #1e293b;
 
-  --backdrop-color: rgba(15, 23, 42, 0.44);
-  --backdrop-fallback: rgba(15, 23, 42, 0.62);
+  --backdrop-color: rgba(15, 23, 42, 0.42);
+  --backdrop-fallback: rgba(15, 23, 42, 0.6);
   --scrollbar-thumb: rgba(15, 23, 42, 0.18);
   --scrollbar-thumb-hover: rgba(15, 23, 42, 0.32);
+
+  --accent-1: #06b6d4;
+  --accent-2: #3b82f6;
+  --accent-3: #7c3aed;
+  --accent-focus: #0284c7;
+  --accent-selection: rgba(6, 182, 212, 0.28);
+  --accent-soft-bg: rgba(6, 182, 212, 0.13);
+  --accent-soft-bg-2: rgba(124, 58, 237, 0.13);
+  --accent-soft-border: rgba(6, 182, 212, 0.34);
+  --accent-soft-glow: rgba(34, 211, 238, 0.28);
+  --accent-input-focus: rgba(6, 182, 212, 0.68);
+
+  --btn-primary-bg: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #7c3aed 100%);
+  --btn-primary-shadow: 0 10px 24px -8px rgba(59, 130, 246, 0.48);
+  --btn-confirm-bg: linear-gradient(135deg, #cff3fb 0%, #a5e6f2 52%, #86d3e8 100%);
+  --btn-confirm-text: #0b2f3c;
+  --btn-confirm-border: rgba(6, 182, 212, 0.34);
+  --btn-confirm-shadow: 0 10px 24px -10px rgba(6, 182, 212, 0.42);
+  --toggle-on-bg: linear-gradient(270deg, #06b6d4 0%, #3b82f6 100%);
+  --toggle-on-border: rgba(56, 189, 248, 0.65);
+
+  --fav-bg: rgba(124, 58, 237, 0.14);
+  --fav-text: #6d28d9;
+
+  --tool-grad-0: linear-gradient(135deg, #22d3ee 0%, #0ea5e9 52%, #2563eb 100%);
+  --tool-grad-1: linear-gradient(135deg, #3b82f6 0%, #6366f1 52%, #7c3aed 100%);
+  --tool-grad-2: linear-gradient(135deg, #2dd4bf 0%, #06b6d4 52%, #3b82f6 100%);
+  --tool-grad-3: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 52%, #4f46e5 100%);
+  --tool-shadow: rgba(14, 165, 233, 0.28);
+
+  --coin-front-bg: linear-gradient(135deg, #22d3ee 0%, #3b82f6 52%, #4f46e5 100%);
+  --coin-front-shadow: rgba(34, 211, 238, 0.45);
+  --coin-back-bg: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 52%, #4338ca 100%);
+  --coin-back-shadow: rgba(139, 92, 246, 0.45);
+
+  --either-1-bg: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(59, 130, 246, 0.13));
+  --either-1-border: rgba(6, 182, 212, 0.56);
+  --either-1-glow: rgba(34, 211, 238, 0.36);
+  --either-2-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(168, 85, 247, 0.12));
+  --either-2-border: rgba(139, 92, 246, 0.56);
+  --either-2-glow: rgba(139, 92, 246, 0.36);
+
+  --team-0-bg: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(59, 130, 246, 0.08));
+  --team-0-border: rgba(6, 182, 212, 0.3);
+  --team-1-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(168, 85, 247, 0.08));
+  --team-1-border: rgba(139, 92, 246, 0.3);
+  --team-2-bg: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(99, 102, 241, 0.08));
+  --team-2-border: rgba(59, 130, 246, 0.3);
+  --team-3-bg: linear-gradient(135deg, rgba(20, 184, 166, 0.15), rgba(6, 182, 212, 0.08));
+  --team-3-border: rgba(20, 184, 166, 0.3);
 }
 
-.dark {
+.dark,
+.dark[data-palette="cyan"] {
   --bg-canvas: #070b14;
   --bg-mesh-1: rgba(34, 211, 238, 0.16);
   --bg-mesh-2: rgba(139, 92, 246, 0.17);
@@ -91,19 +152,19 @@
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --text-accent: #67e8f9;
+  --text-accent-2: #c4b5fd;
 
   --panel-bg: rgba(15, 23, 42, 0.72);
   --panel-bg-grad-a: rgba(255, 255, 255, 0.085);
   --panel-bg-grad-b: rgba(15, 23, 42, 0.56);
   --panel-border: rgba(255, 255, 255, 0.11);
-  --panel-border-hover: rgba(103, 232, 249, 0.32);
+  --panel-border-hover: rgba(103, 232, 249, 0.34);
   --panel-highlight: rgba(255, 255, 255, 0.14);
   --panel-shadow: 0 14px 36px -14px rgba(2, 6, 23, 0.72);
 
-  /* Floating Header & Footer Liquid Glass Islands (identical tokens) */
   --island-bg-fallback: rgba(15, 23, 42, 0.88);
   --island-bg-top: rgba(255, 255, 255, 0.12);
-  --island-bg-bottom: rgba(11, 18, 36, 0.62);
+  --island-bg-bottom: rgba(11, 18, 36, 0.64);
   --island-border: rgba(255, 255, 255, 0.22);
   --island-outline: rgba(255, 255, 255, 0.06);
   --island-specular: rgba(255, 255, 255, 0.26);
@@ -117,10 +178,9 @@
   --island-active-border: rgba(103, 232, 249, 0.38);
   --island-active-text: #a5f3fc;
 
-  /* Popups & Modals — preserve exact existing Dark Theme Liquid Glass look */
-  --modal-bg-fallback: rgba(15, 23, 42, 0.88);
+  --modal-bg-fallback: rgba(15, 23, 42, 0.9);
   --modal-bg-top: rgba(255, 255, 255, 0.12);
-  --modal-bg-bottom: rgba(11, 18, 36, 0.62);
+  --modal-bg-bottom: rgba(11, 18, 36, 0.66);
   --modal-border: rgba(255, 255, 255, 0.22);
   --modal-outline: rgba(255, 255, 255, 0.06);
   --modal-specular: rgba(255, 255, 255, 0.26);
@@ -128,7 +188,7 @@
   --modal-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 18px 42px -12px rgba(0, 0, 0, 0.68),
+    0 20px 46px -12px rgba(0, 0, 0, 0.72),
     0 6px 18px -6px rgba(34, 211, 238, 0.14);
 
   --subtle-bg: rgba(255, 255, 255, 0.045);
@@ -150,8 +210,770 @@
   --backdrop-fallback: rgba(2, 6, 23, 0.84);
   --scrollbar-thumb: rgba(148, 163, 184, 0.24);
   --scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
+
+  --accent-1: #22d3ee;
+  --accent-2: #60a5fa;
+  --accent-3: #a78bfa;
+  --accent-focus: #22d3ee;
+  --accent-selection: rgba(34, 211, 238, 0.3);
+  --accent-soft-bg: rgba(34, 211, 238, 0.14);
+  --accent-soft-bg-2: rgba(139, 92, 246, 0.16);
+  --accent-soft-border: rgba(103, 232, 249, 0.32);
+  --accent-soft-glow: rgba(34, 211, 238, 0.36);
+  --accent-input-focus: rgba(34, 211, 238, 0.72);
+
+  --btn-primary-bg: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #7c3aed 100%);
+  --btn-primary-shadow: 0 10px 26px -8px rgba(34, 211, 238, 0.36);
+  --btn-confirm-bg: linear-gradient(135deg, #67e8f9 0%, #38bdf8 52%, #3b82f6 100%);
+  --btn-confirm-text: #061826;
+  --btn-confirm-border: rgba(165, 243, 252, 0.5);
+  --btn-confirm-shadow: 0 12px 28px -10px rgba(34, 211, 238, 0.42);
+  --toggle-on-bg: linear-gradient(270deg, #22d3ee 0%, #3b82f6 100%);
+  --toggle-on-border: rgba(103, 232, 249, 0.62);
+
+  --fav-bg: rgba(139, 92, 246, 0.2);
+  --fav-text: #c4b5fd;
+
+  --tool-shadow: rgba(34, 211, 238, 0.24);
 }
 
+/* =====================================================================
+   Palette 3: Violet (بنفش شب)
+   ===================================================================== */
+:root[data-palette="violet"] {
+  --bg-canvas: #f4f1fb;
+  --bg-mesh-1: rgba(124, 58, 237, 0.14);
+  --bg-mesh-2: rgba(168, 85, 247, 0.13);
+  --bg-mesh-3: rgba(99, 102, 241, 0.13);
+
+  --text-primary: #1e1338;
+  --text-secondary: #534673;
+  --text-muted: #766894;
+  --text-accent: #6d28d9;
+  --text-accent-2: #4f46e5;
+
+  --panel-bg-grad-a: rgba(255, 255, 255, 0.87);
+  --panel-bg-grad-b: rgba(244, 238, 255, 0.66);
+  --panel-border: rgba(76, 29, 149, 0.09);
+  --panel-border-hover: rgba(124, 58, 237, 0.36);
+
+  --island-bg-bottom: rgba(241, 235, 254, 0.58);
+  --island-inner-glow: rgba(139, 92, 246, 0.13);
+  --island-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(76, 29, 149, 0.05),
+    0 16px 38px -12px rgba(91, 33, 182, 0.18),
+    0 4px 12px -4px rgba(124, 58, 237, 0.1);
+  --island-active-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(168, 85, 247, 0.15), rgba(99, 102, 241, 0.16));
+  --island-active-border: rgba(124, 58, 237, 0.34);
+  --island-active-text: #5b21b6;
+
+  --modal-bg-bottom: rgba(245, 240, 255, 0.88);
+  --modal-inner-glow: rgba(139, 92, 246, 0.09);
+
+  --accent-1: #7c3aed;
+  --accent-2: #9333ea;
+  --accent-3: #6366f1;
+  --accent-focus: #6d28d9;
+  --accent-selection: rgba(124, 58, 237, 0.24);
+  --accent-soft-bg: rgba(124, 58, 237, 0.12);
+  --accent-soft-bg-2: rgba(168, 85, 247, 0.12);
+  --accent-soft-border: rgba(124, 58, 237, 0.32);
+  --accent-soft-glow: rgba(124, 58, 237, 0.28);
+  --accent-input-focus: rgba(124, 58, 237, 0.65);
+
+  --btn-primary-bg: linear-gradient(135deg, #7c3aed 0%, #9333ea 52%, #4f46e5 100%);
+  --btn-primary-shadow: 0 10px 24px -8px rgba(124, 58, 237, 0.46);
+  --btn-confirm-bg: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 52%, #c4b5fd 100%);
+  --btn-confirm-text: #2e1065;
+  --btn-confirm-border: rgba(124, 58, 237, 0.3);
+  --btn-confirm-shadow: 0 10px 24px -10px rgba(124, 58, 237, 0.36);
+  --toggle-on-bg: linear-gradient(270deg, #7c3aed 0%, #a855f7 100%);
+  --toggle-on-border: rgba(167, 139, 250, 0.65);
+
+  --fav-bg: rgba(124, 58, 237, 0.14);
+  --fav-text: #6d28d9;
+
+  --tool-grad-0: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 52%, #6d28d9 100%);
+  --tool-grad-1: linear-gradient(135deg, #a855f7 0%, #9333ea 52%, #7c3aed 100%);
+  --tool-grad-2: linear-gradient(135deg, #818cf8 0%, #6366f1 52%, #7c3aed 100%);
+  --tool-grad-3: linear-gradient(135deg, #c084fc 0%, #8b5cf6 52%, #5b21b6 100%);
+  --tool-shadow: rgba(124, 58, 237, 0.28);
+
+  --coin-front-bg: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 52%, #5b21b6 100%);
+  --coin-front-shadow: rgba(124, 58, 237, 0.44);
+  --coin-back-bg: linear-gradient(135deg, #c084fc 0%, #9333ea 52%, #4c1d95 100%);
+  --coin-back-shadow: rgba(147, 51, 234, 0.44);
+
+  --either-1-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.17), rgba(139, 92, 246, 0.12));
+  --either-1-border: rgba(124, 58, 237, 0.56);
+  --either-1-glow: rgba(124, 58, 237, 0.34);
+  --either-2-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.17), rgba(168, 85, 247, 0.12));
+  --either-2-border: rgba(99, 102, 241, 0.56);
+  --either-2-glow: rgba(168, 85, 247, 0.34);
+
+  --team-0-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.15), rgba(139, 92, 246, 0.08));
+  --team-0-border: rgba(124, 58, 237, 0.3);
+  --team-1-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(192, 132, 252, 0.08));
+  --team-1-border: rgba(168, 85, 247, 0.3);
+  --team-2-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(129, 140, 248, 0.08));
+  --team-2-border: rgba(99, 102, 241, 0.3);
+  --team-3-bg: linear-gradient(135deg, rgba(147, 51, 234, 0.14), rgba(126, 34, 206, 0.08));
+  --team-3-border: rgba(147, 51, 234, 0.28);
+}
+
+.dark[data-palette="violet"] {
+  --bg-canvas: #0c0817;
+  --bg-mesh-1: rgba(139, 92, 246, 0.19);
+  --bg-mesh-2: rgba(192, 132, 252, 0.15);
+  --bg-mesh-3: rgba(99, 102, 241, 0.15);
+
+  --text-primary: #f5f3ff;
+  --text-secondary: #aba1c7;
+  --text-muted: #786b99;
+  --text-accent: #c4b5fd;
+  --text-accent-2: #e9d5ff;
+
+  --panel-bg: rgba(25, 18, 46, 0.72);
+  --panel-bg-grad-a: rgba(196, 181, 253, 0.09);
+  --panel-bg-grad-b: rgba(19, 13, 36, 0.6);
+  --panel-border: rgba(196, 181, 253, 0.13);
+  --panel-border-hover: rgba(167, 139, 250, 0.38);
+
+  --island-bg-fallback: rgba(25, 18, 46, 0.9);
+  --island-bg-bottom: rgba(15, 10, 30, 0.68);
+  --island-inner-glow: rgba(167, 139, 250, 0.12);
+  --island-shadow:
+    inset 0 1px 0 rgba(237, 233, 254, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 18px 42px -12px rgba(0, 0, 0, 0.72),
+    0 6px 18px -6px rgba(139, 92, 246, 0.2);
+  --island-active-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(168, 85, 247, 0.22), rgba(99, 102, 241, 0.22));
+  --island-active-border: rgba(167, 139, 250, 0.42);
+  --island-active-text: #ddd6fe;
+
+  --modal-bg-fallback: rgba(25, 18, 46, 0.92);
+  --modal-bg-bottom: rgba(15, 10, 30, 0.7);
+  --modal-inner-glow: rgba(167, 139, 250, 0.11);
+
+  --input-bg: rgba(12, 8, 23, 0.58);
+  --input-bg-focus: rgba(12, 8, 23, 0.8);
+
+  --accent-1: #a78bfa;
+  --accent-2: #c084fc;
+  --accent-3: #818cf8;
+  --accent-focus: #a78bfa;
+  --accent-selection: rgba(167, 139, 250, 0.32);
+  --accent-soft-bg: rgba(139, 92, 246, 0.18);
+  --accent-soft-bg-2: rgba(192, 132, 252, 0.16);
+  --accent-soft-border: rgba(167, 139, 250, 0.36);
+  --accent-soft-glow: rgba(139, 92, 246, 0.36);
+  --accent-input-focus: rgba(167, 139, 250, 0.72);
+
+  --btn-primary-shadow: 0 10px 26px -8px rgba(139, 92, 246, 0.44);
+  --btn-confirm-bg: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 52%, #8b5cf6 100%);
+  --btn-confirm-text: #1c0c40;
+  --btn-confirm-border: rgba(221, 214, 254, 0.48);
+  --btn-confirm-shadow: 0 12px 28px -10px rgba(139, 92, 246, 0.46);
+  --toggle-on-bg: linear-gradient(270deg, #a78bfa 0%, #c084fc 100%);
+  --toggle-on-border: rgba(196, 181, 253, 0.58);
+
+  --fav-bg: rgba(167, 139, 250, 0.22);
+  --fav-text: #ddd6fe;
+  --tool-shadow: rgba(139, 92, 246, 0.28);
+}
+
+/* =====================================================================
+   Palette 4: Rose (صورتی رز)
+   ===================================================================== */
+:root[data-palette="rose"] {
+  --bg-canvas: #fbf1f5;
+  --bg-mesh-1: rgba(225, 29, 116, 0.13);
+  --bg-mesh-2: rgba(244, 114, 182, 0.14);
+  --bg-mesh-3: rgba(168, 85, 247, 0.1);
+
+  --text-primary: #2c1020;
+  --text-secondary: #684459;
+  --text-muted: #8c667c;
+  --text-accent: #be185d;
+  --text-accent-2: #9333ea;
+
+  --panel-bg-grad-a: rgba(255, 255, 255, 0.88);
+  --panel-bg-grad-b: rgba(253, 240, 246, 0.68);
+  --panel-border: rgba(131, 24, 67, 0.09);
+  --panel-border-hover: rgba(219, 39, 119, 0.34);
+
+  --island-bg-bottom: rgba(252, 236, 243, 0.6);
+  --island-inner-glow: rgba(236, 72, 153, 0.12);
+  --island-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(131, 24, 67, 0.05),
+    0 16px 38px -12px rgba(157, 23, 77, 0.16),
+    0 4px 12px -4px rgba(236, 72, 153, 0.1);
+  --island-active-bg: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(244, 63, 94, 0.14), rgba(168, 85, 247, 0.13));
+  --island-active-border: rgba(219, 39, 119, 0.32);
+  --island-active-text: #9d174d;
+
+  --modal-bg-bottom: rgba(254, 242, 247, 0.88);
+  --modal-inner-glow: rgba(236, 72, 153, 0.08);
+
+  --accent-1: #e11d74;
+  --accent-2: #ec4899;
+  --accent-3: #a855f7;
+  --accent-focus: #be185d;
+  --accent-selection: rgba(236, 72, 153, 0.24);
+  --accent-soft-bg: rgba(236, 72, 153, 0.12);
+  --accent-soft-bg-2: rgba(168, 85, 247, 0.1);
+  --accent-soft-border: rgba(219, 39, 119, 0.3);
+  --accent-soft-glow: rgba(236, 72, 153, 0.26);
+  --accent-input-focus: rgba(219, 39, 119, 0.62);
+
+  --btn-primary-bg: linear-gradient(135deg, #db2777 0%, #e11d48 54%, #9333ea 100%);
+  --btn-primary-shadow: 0 10px 24px -8px rgba(219, 39, 119, 0.42);
+  --btn-confirm-bg: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 52%, #f9a8d4 100%);
+  --btn-confirm-text: #500724;
+  --btn-confirm-border: rgba(219, 39, 119, 0.28);
+  --btn-confirm-shadow: 0 10px 24px -10px rgba(219, 39, 119, 0.34);
+  --toggle-on-bg: linear-gradient(270deg, #ec4899 0%, #e11d48 100%);
+  --toggle-on-border: rgba(244, 114, 182, 0.65);
+
+  --fav-bg: rgba(219, 39, 119, 0.13);
+  --fav-text: #be185d;
+
+  --tool-grad-0: linear-gradient(135deg, #f472b6 0%, #db2777 52%, #be185d 100%);
+  --tool-grad-1: linear-gradient(135deg, #fb7185 0%, #e11d48 52%, #be123c 100%);
+  --tool-grad-2: linear-gradient(135deg, #e879f9 0%, #c026d3 52%, #9333ea 100%);
+  --tool-grad-3: linear-gradient(135deg, #f43f5e 0%, #db2777 52%, #a21caf 100%);
+  --tool-shadow: rgba(219, 39, 119, 0.26);
+
+  --coin-front-bg: linear-gradient(135deg, #f472b6 0%, #db2777 52%, #9d174d 100%);
+  --coin-front-shadow: rgba(236, 72, 153, 0.42);
+  --coin-back-bg: linear-gradient(135deg, #d8b4fe 0%, #a855f7 52%, #6b21a8 100%);
+  --coin-back-shadow: rgba(168, 85, 247, 0.4);
+
+  --either-1-bg: linear-gradient(135deg, rgba(236, 72, 153, 0.17), rgba(244, 63, 94, 0.11));
+  --either-1-border: rgba(219, 39, 119, 0.54);
+  --either-1-glow: rgba(236, 72, 153, 0.34);
+  --either-2-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(217, 70, 239, 0.1));
+  --either-2-border: rgba(168, 85, 247, 0.52);
+  --either-2-glow: rgba(168, 85, 247, 0.32);
+
+  --team-0-bg: linear-gradient(135deg, rgba(236, 72, 153, 0.14), rgba(244, 114, 182, 0.08));
+  --team-0-border: rgba(219, 39, 119, 0.28);
+  --team-1-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(216, 180, 254, 0.08));
+  --team-1-border: rgba(168, 85, 247, 0.28);
+  --team-2-bg: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(251, 113, 133, 0.08));
+  --team-2-border: rgba(244, 63, 94, 0.28);
+  --team-3-bg: linear-gradient(135deg, rgba(192, 38, 211, 0.13), rgba(232, 121, 249, 0.08));
+  --team-3-border: rgba(192, 38, 211, 0.26);
+}
+
+.dark[data-palette="rose"] {
+  --bg-canvas: #140910;
+  --bg-mesh-1: rgba(244, 114, 182, 0.17);
+  --bg-mesh-2: rgba(251, 113, 133, 0.14);
+  --bg-mesh-3: rgba(192, 132, 252, 0.13);
+
+  --text-primary: #fdf2f8;
+  --text-secondary: #c0a0b2;
+  --text-muted: #8a687c;
+  --text-accent: #f9a8d4;
+  --text-accent-2: #e9d5ff;
+
+  --panel-bg: rgba(34, 18, 28, 0.72);
+  --panel-bg-grad-a: rgba(249, 168, 212, 0.085);
+  --panel-bg-grad-b: rgba(26, 13, 22, 0.62);
+  --panel-border: rgba(249, 168, 212, 0.13);
+  --panel-border-hover: rgba(244, 114, 182, 0.38);
+
+  --island-bg-fallback: rgba(34, 18, 28, 0.9);
+  --island-bg-bottom: rgba(22, 11, 18, 0.7);
+  --island-inner-glow: rgba(244, 114, 182, 0.11);
+  --island-shadow:
+    inset 0 1px 0 rgba(252, 231, 243, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 18px 42px -12px rgba(0, 0, 0, 0.72),
+    0 6px 18px -6px rgba(244, 114, 182, 0.18);
+  --island-active-bg: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(251, 113, 133, 0.18), rgba(192, 132, 252, 0.18));
+  --island-active-border: rgba(244, 114, 182, 0.4);
+  --island-active-text: #fbcfe8;
+
+  --modal-bg-fallback: rgba(34, 18, 28, 0.92);
+  --modal-bg-bottom: rgba(22, 11, 18, 0.72);
+  --modal-inner-glow: rgba(244, 114, 182, 0.1);
+
+  --input-bg: rgba(20, 9, 16, 0.6);
+  --input-bg-focus: rgba(20, 9, 16, 0.82);
+
+  --accent-1: #f472b6;
+  --accent-2: #fb7185;
+  --accent-3: #d8b4fe;
+  --accent-focus: #f472b6;
+  --accent-selection: rgba(244, 114, 182, 0.3);
+  --accent-soft-bg: rgba(244, 114, 182, 0.16);
+  --accent-soft-bg-2: rgba(192, 132, 252, 0.14);
+  --accent-soft-border: rgba(244, 114, 182, 0.34);
+  --accent-soft-glow: rgba(244, 114, 182, 0.34);
+  --accent-input-focus: rgba(244, 114, 182, 0.7);
+
+  --btn-primary-bg: linear-gradient(135deg, #ec4899 0%, #e11d48 54%, #a855f7 100%);
+  --btn-primary-shadow: 0 10px 26px -8px rgba(244, 114, 182, 0.4);
+  --btn-confirm-bg: linear-gradient(135deg, #fbcfe8 0%, #f9a8d4 52%, #f472b6 100%);
+  --btn-confirm-text: #3d0720;
+  --btn-confirm-border: rgba(252, 231, 243, 0.46);
+  --btn-confirm-shadow: 0 12px 28px -10px rgba(244, 114, 182, 0.42);
+  --toggle-on-bg: linear-gradient(270deg, #f472b6 0%, #fb7185 100%);
+  --toggle-on-border: rgba(249, 168, 212, 0.56);
+
+  --fav-bg: rgba(244, 114, 182, 0.22);
+  --fav-text: #fbcfe8;
+  --tool-shadow: rgba(244, 114, 182, 0.26);
+}
+
+/* =====================================================================
+   Palette 5: Emerald (سبز زمردی)
+   ===================================================================== */
+:root[data-palette="emerald"] {
+  --bg-canvas: #eef7f3;
+  --bg-mesh-1: rgba(5, 150, 105, 0.14);
+  --bg-mesh-2: rgba(13, 148, 136, 0.13);
+  --bg-mesh-3: rgba(34, 197, 94, 0.11);
+
+  --text-primary: #0c261c;
+  --text-secondary: #3f5e52;
+  --text-muted: #617f73;
+  --text-accent: #047857;
+  --text-accent-2: #0f766e;
+
+  --panel-bg-grad-a: rgba(255, 255, 255, 0.87);
+  --panel-bg-grad-b: rgba(235, 248, 242, 0.68);
+  --panel-border: rgba(6, 78, 59, 0.09);
+  --panel-border-hover: rgba(5, 150, 105, 0.35);
+
+  --island-bg-bottom: rgba(232, 247, 240, 0.6);
+  --island-inner-glow: rgba(16, 185, 129, 0.12);
+  --island-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(6, 78, 59, 0.05),
+    0 16px 38px -12px rgba(4, 120, 87, 0.16),
+    0 4px 12px -4px rgba(16, 185, 129, 0.1);
+  --island-active-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(13, 148, 136, 0.15), rgba(34, 197, 94, 0.14));
+  --island-active-border: rgba(5, 150, 105, 0.33);
+  --island-active-text: #065f46;
+
+  --modal-bg-bottom: rgba(237, 250, 244, 0.88);
+  --modal-inner-glow: rgba(16, 185, 129, 0.09);
+
+  --accent-1: #059669;
+  --accent-2: #0d9488;
+  --accent-3: #16a34a;
+  --accent-focus: #047857;
+  --accent-selection: rgba(16, 185, 129, 0.24);
+  --accent-soft-bg: rgba(16, 185, 129, 0.13);
+  --accent-soft-bg-2: rgba(13, 148, 136, 0.12);
+  --accent-soft-border: rgba(5, 150, 105, 0.32);
+  --accent-soft-glow: rgba(16, 185, 129, 0.26);
+  --accent-input-focus: rgba(5, 150, 105, 0.65);
+
+  --btn-primary-bg: linear-gradient(135deg, #059669 0%, #0d9488 52%, #15803d 100%);
+  --btn-primary-shadow: 0 10px 24px -8px rgba(5, 150, 105, 0.44);
+  --btn-confirm-bg: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 52%, #6ee7b7 100%);
+  --btn-confirm-text: #052e22;
+  --btn-confirm-border: rgba(5, 150, 105, 0.3);
+  --btn-confirm-shadow: 0 10px 24px -10px rgba(5, 150, 105, 0.36);
+  --toggle-on-bg: linear-gradient(270deg, #10b981 0%, #0d9488 100%);
+  --toggle-on-border: rgba(52, 211, 153, 0.65);
+
+  --fav-bg: rgba(5, 150, 105, 0.13);
+  --fav-text: #047857;
+
+  --tool-grad-0: linear-gradient(135deg, #10b981 0%, #059669 52%, #047857 100%);
+  --tool-grad-1: linear-gradient(135deg, #2dd4bf 0%, #0d9488 52%, #0f766e 100%);
+  --tool-grad-2: linear-gradient(135deg, #4ade80 0%, #16a34a 52%, #059669 100%);
+  --tool-grad-3: linear-gradient(135deg, #34d399 0%, #0d9488 52%, #0e7490 100%);
+  --tool-shadow: rgba(5, 150, 105, 0.26);
+
+  --coin-front-bg: linear-gradient(135deg, #34d399 0%, #059669 52%, #065f46 100%);
+  --coin-front-shadow: rgba(16, 185, 129, 0.42);
+  --coin-back-bg: linear-gradient(135deg, #2dd4bf 0%, #0d9488 52%, #115e59 100%);
+  --coin-back-shadow: rgba(13, 148, 136, 0.42);
+
+  --either-1-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.17), rgba(5, 150, 105, 0.11));
+  --either-1-border: rgba(5, 150, 105, 0.54);
+  --either-1-glow: rgba(16, 185, 129, 0.34);
+  --either-2-bg: linear-gradient(135deg, rgba(13, 148, 136, 0.17), rgba(14, 116, 144, 0.11));
+  --either-2-border: rgba(13, 148, 136, 0.54);
+  --either-2-glow: rgba(13, 148, 136, 0.34);
+
+  --team-0-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(5, 150, 105, 0.08));
+  --team-0-border: rgba(5, 150, 105, 0.28);
+  --team-1-bg: linear-gradient(135deg, rgba(13, 148, 136, 0.14), rgba(45, 212, 191, 0.08));
+  --team-1-border: rgba(13, 148, 136, 0.28);
+  --team-2-bg: linear-gradient(135deg, rgba(22, 163, 74, 0.14), rgba(74, 222, 128, 0.08));
+  --team-2-border: rgba(22, 163, 74, 0.28);
+  --team-3-bg: linear-gradient(135deg, rgba(14, 116, 144, 0.13), rgba(20, 184, 166, 0.08));
+  --team-3-border: rgba(14, 116, 144, 0.26);
+}
+
+.dark[data-palette="emerald"] {
+  --bg-canvas: #06120e;
+  --bg-mesh-1: rgba(52, 211, 153, 0.16);
+  --bg-mesh-2: rgba(45, 212, 191, 0.14);
+  --bg-mesh-3: rgba(74, 222, 128, 0.11);
+
+  --text-primary: #ecfdf5;
+  --text-secondary: #92b8aa;
+  --text-muted: #5d8275;
+  --text-accent: #6ee7b7;
+  --text-accent-2: #5eead4;
+
+  --panel-bg: rgba(12, 32, 25, 0.72);
+  --panel-bg-grad-a: rgba(110, 231, 183, 0.085);
+  --panel-bg-grad-b: rgba(9, 25, 20, 0.62);
+  --panel-border: rgba(110, 231, 183, 0.12);
+  --panel-border-hover: rgba(52, 211, 153, 0.36);
+
+  --island-bg-fallback: rgba(12, 32, 25, 0.9);
+  --island-bg-bottom: rgba(8, 22, 17, 0.7);
+  --island-inner-glow: rgba(52, 211, 153, 0.1);
+  --island-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 18px 42px -12px rgba(0, 0, 0, 0.72),
+    0 6px 18px -6px rgba(52, 211, 153, 0.16);
+  --island-active-bg: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(45, 212, 191, 0.18), rgba(74, 222, 128, 0.16));
+  --island-active-border: rgba(52, 211, 153, 0.38);
+  --island-active-text: #a7f3d0;
+
+  --modal-bg-fallback: rgba(12, 32, 25, 0.92);
+  --modal-bg-bottom: rgba(8, 22, 17, 0.72);
+  --modal-inner-glow: rgba(52, 211, 153, 0.09);
+
+  --input-bg: rgba(6, 18, 14, 0.6);
+  --input-bg-focus: rgba(6, 18, 14, 0.82);
+
+  --accent-1: #34d399;
+  --accent-2: #2dd4bf;
+  --accent-3: #4ade80;
+  --accent-focus: #34d399;
+  --accent-selection: rgba(52, 211, 153, 0.28);
+  --accent-soft-bg: rgba(52, 211, 153, 0.15);
+  --accent-soft-bg-2: rgba(45, 212, 191, 0.14);
+  --accent-soft-border: rgba(52, 211, 153, 0.32);
+  --accent-soft-glow: rgba(52, 211, 153, 0.34);
+  --accent-input-focus: rgba(52, 211, 153, 0.7);
+
+  --btn-primary-bg: linear-gradient(135deg, #10b981 0%, #0d9488 52%, #16a34a 100%);
+  --btn-primary-shadow: 0 10px 26px -8px rgba(16, 185, 129, 0.38);
+  --btn-confirm-bg: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 52%, #34d399 100%);
+  --btn-confirm-text: #04281d;
+  --btn-confirm-border: rgba(209, 250, 229, 0.45);
+  --btn-confirm-shadow: 0 12px 28px -10px rgba(52, 211, 153, 0.42);
+  --toggle-on-bg: linear-gradient(270deg, #34d399 0%, #2dd4bf 100%);
+  --toggle-on-border: rgba(110, 231, 183, 0.56);
+
+  --fav-bg: rgba(52, 211, 153, 0.2);
+  --fav-text: #a7f3d0;
+  --tool-shadow: rgba(16, 185, 129, 0.24);
+}
+
+/* =====================================================================
+   Palette 6: Amber (نارنجی کهربایی)
+   ===================================================================== */
+:root[data-palette="amber"] {
+  --bg-canvas: #fcf5ec;
+  --bg-mesh-1: rgba(234, 88, 12, 0.13);
+  --bg-mesh-2: rgba(217, 119, 6, 0.13);
+  --bg-mesh-3: rgba(244, 63, 94, 0.09);
+
+  --text-primary: #2b1608;
+  --text-secondary: #6b4e38;
+  --text-muted: #8f7058;
+  --text-accent: #c2410c;
+  --text-accent-2: #b45309;
+
+  --panel-bg-grad-a: rgba(255, 255, 255, 0.89);
+  --panel-bg-grad-b: rgba(253, 243, 230, 0.68);
+  --panel-border: rgba(124, 45, 18, 0.09);
+  --panel-border-hover: rgba(234, 88, 12, 0.34);
+
+  --island-bg-bottom: rgba(253, 241, 226, 0.62);
+  --island-inner-glow: rgba(249, 115, 22, 0.11);
+  --island-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(124, 45, 18, 0.05),
+    0 16px 38px -12px rgba(154, 52, 18, 0.16),
+    0 4px 12px -4px rgba(245, 158, 11, 0.1);
+  --island-active-bg: linear-gradient(135deg, rgba(234, 88, 12, 0.17), rgba(217, 119, 6, 0.15), rgba(225, 29, 72, 0.11));
+  --island-active-border: rgba(234, 88, 12, 0.32);
+  --island-active-text: #9a3412;
+
+  --modal-bg-bottom: rgba(254, 245, 234, 0.89);
+  --modal-inner-glow: rgba(249, 115, 22, 0.08);
+
+  --accent-1: #ea580c;
+  --accent-2: #d97706;
+  --accent-3: #e11d48;
+  --accent-focus: #c2410c;
+  --accent-selection: rgba(249, 115, 22, 0.24);
+  --accent-soft-bg: rgba(234, 88, 12, 0.12);
+  --accent-soft-bg-2: rgba(217, 119, 6, 0.12);
+  --accent-soft-border: rgba(234, 88, 12, 0.3);
+  --accent-soft-glow: rgba(249, 115, 22, 0.26);
+  --accent-input-focus: rgba(234, 88, 12, 0.62);
+
+  --btn-primary-bg: linear-gradient(135deg, #ea580c 0%, #d97706 54%, #e11d48 100%);
+  --btn-primary-shadow: 0 10px 24px -8px rgba(234, 88, 12, 0.42);
+  --btn-confirm-bg: linear-gradient(135deg, #ffedd5 0%, #fed7aa 52%, #fdba74 100%);
+  --btn-confirm-text: #431407;
+  --btn-confirm-border: rgba(234, 88, 12, 0.28);
+  --btn-confirm-shadow: 0 10px 24px -10px rgba(234, 88, 12, 0.34);
+  --toggle-on-bg: linear-gradient(270deg, #f97316 0%, #d97706 100%);
+  --toggle-on-border: rgba(251, 146, 60, 0.65);
+
+  --fav-bg: rgba(234, 88, 12, 0.13);
+  --fav-text: #c2410c;
+
+  --tool-grad-0: linear-gradient(135deg, #fb923c 0%, #ea580c 52%, #c2410c 100%);
+  --tool-grad-1: linear-gradient(135deg, #fbbf24 0%, #d97706 52%, #b45309 100%);
+  --tool-grad-2: linear-gradient(135deg, #fb7185 0%, #e11d48 52%, #c2410c 100%);
+  --tool-grad-3: linear-gradient(135deg, #f59e0b 0%, #ea580c 52%, #b91c1c 100%);
+  --tool-shadow: rgba(234, 88, 12, 0.26);
+
+  --coin-front-bg: linear-gradient(135deg, #fb923c 0%, #ea580c 52%, #9a3412 100%);
+  --coin-front-shadow: rgba(234, 88, 12, 0.42);
+  --coin-back-bg: linear-gradient(135deg, #fbbf24 0%, #d97706 52%, #92400e 100%);
+  --coin-back-shadow: rgba(217, 119, 6, 0.4);
+
+  --either-1-bg: linear-gradient(135deg, rgba(234, 88, 12, 0.16), rgba(249, 115, 22, 0.1));
+  --either-1-border: rgba(234, 88, 12, 0.54);
+  --either-1-glow: rgba(249, 115, 22, 0.34);
+  --either-2-bg: linear-gradient(135deg, rgba(217, 119, 6, 0.16), rgba(245, 158, 11, 0.1));
+  --either-2-border: rgba(217, 119, 6, 0.54);
+  --either-2-glow: rgba(245, 158, 11, 0.32);
+
+  --team-0-bg: linear-gradient(135deg, rgba(234, 88, 12, 0.14), rgba(251, 146, 60, 0.08));
+  --team-0-border: rgba(234, 88, 12, 0.28);
+  --team-1-bg: linear-gradient(135deg, rgba(217, 119, 6, 0.14), rgba(251, 191, 36, 0.08));
+  --team-1-border: rgba(217, 119, 6, 0.28);
+  --team-2-bg: linear-gradient(135deg, rgba(225, 29, 72, 0.13), rgba(251, 113, 133, 0.08));
+  --team-2-border: rgba(225, 29, 72, 0.26);
+  --team-3-bg: linear-gradient(135deg, rgba(180, 83, 9, 0.13), rgba(217, 119, 6, 0.08));
+  --team-3-border: rgba(180, 83, 9, 0.26);
+}
+
+.dark[data-palette="amber"] {
+  --bg-canvas: #140c06;
+  --bg-mesh-1: rgba(251, 146, 60, 0.17);
+  --bg-mesh-2: rgba(251, 191, 36, 0.13);
+  --bg-mesh-3: rgba(251, 113, 133, 0.11);
+
+  --text-primary: #fff7ed;
+  --text-secondary: #c4ab95;
+  --text-muted: #8c735d;
+  --text-accent: #fdba74;
+  --text-accent-2: #fde68a;
+
+  --panel-bg: rgba(36, 22, 12, 0.72);
+  --panel-bg-grad-a: rgba(253, 186, 116, 0.085);
+  --panel-bg-grad-b: rgba(26, 16, 9, 0.62);
+  --panel-border: rgba(253, 186, 116, 0.13);
+  --panel-border-hover: rgba(251, 146, 60, 0.38);
+
+  --island-bg-fallback: rgba(36, 22, 12, 0.9);
+  --island-bg-bottom: rgba(24, 14, 7, 0.7);
+  --island-inner-glow: rgba(251, 146, 60, 0.11);
+  --island-shadow:
+    inset 0 1px 0 rgba(255, 237, 213, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 18px 42px -12px rgba(0, 0, 0, 0.72),
+    0 6px 18px -6px rgba(251, 146, 60, 0.18);
+  --island-active-bg: linear-gradient(135deg, rgba(251, 146, 60, 0.24), rgba(251, 191, 36, 0.17), rgba(251, 113, 133, 0.15));
+  --island-active-border: rgba(251, 146, 60, 0.4);
+  --island-active-text: #fed7aa;
+
+  --modal-bg-fallback: rgba(36, 22, 12, 0.92);
+  --modal-bg-bottom: rgba(24, 14, 7, 0.72);
+  --modal-inner-glow: rgba(251, 146, 60, 0.1);
+
+  --input-bg: rgba(20, 12, 6, 0.6);
+  --input-bg-focus: rgba(20, 12, 6, 0.82);
+
+  --accent-1: #fb923c;
+  --accent-2: #fbbf24;
+  --accent-3: #fb7185;
+  --accent-focus: #fb923c;
+  --accent-selection: rgba(251, 146, 60, 0.3);
+  --accent-soft-bg: rgba(251, 146, 60, 0.16);
+  --accent-soft-bg-2: rgba(251, 191, 36, 0.14);
+  --accent-soft-border: rgba(251, 146, 60, 0.34);
+  --accent-soft-glow: rgba(251, 146, 60, 0.34);
+  --accent-input-focus: rgba(251, 146, 60, 0.7);
+
+  --btn-primary-bg: linear-gradient(135deg, #f97316 0%, #d97706 54%, #e11d48 100%);
+  --btn-primary-shadow: 0 10px 26px -8px rgba(249, 115, 22, 0.4);
+  --btn-confirm-bg: linear-gradient(135deg, #fed7aa 0%, #fdba74 52%, #fb923c 100%);
+  --btn-confirm-text: #3b1304;
+  --btn-confirm-border: rgba(255, 237, 213, 0.46);
+  --btn-confirm-shadow: 0 12px 28px -10px rgba(251, 146, 60, 0.42);
+  --toggle-on-bg: linear-gradient(270deg, #fb923c 0%, #fbbf24 100%);
+  --toggle-on-border: rgba(253, 186, 116, 0.56);
+
+  --fav-bg: rgba(251, 146, 60, 0.22);
+  --fav-text: #fed7aa;
+  --tool-shadow: rgba(249, 115, 22, 0.26);
+}
+
+/* =====================================================================
+   Palette 7: Crimson (قرمز یاقوتی)
+   ===================================================================== */
+:root[data-palette="crimson"] {
+  --bg-canvas: #fbf0f1;
+  --bg-mesh-1: rgba(220, 38, 38, 0.13);
+  --bg-mesh-2: rgba(225, 29, 72, 0.12);
+  --bg-mesh-3: rgba(194, 65, 12, 0.09);
+
+  --text-primary: #2d0f12;
+  --text-secondary: #684246;
+  --text-muted: #8c6469;
+  --text-accent: #b91c1c;
+  --text-accent-2: #be123c;
+
+  --panel-bg-grad-a: rgba(255, 255, 255, 0.88);
+  --panel-bg-grad-b: rgba(253, 239, 240, 0.68);
+  --panel-border: rgba(127, 29, 29, 0.09);
+  --panel-border-hover: rgba(220, 38, 38, 0.34);
+
+  --island-bg-bottom: rgba(252, 235, 237, 0.62);
+  --island-inner-glow: rgba(220, 38, 38, 0.11);
+  --island-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(127, 29, 29, 0.05),
+    0 16px 38px -12px rgba(153, 27, 27, 0.16),
+    0 4px 12px -4px rgba(220, 38, 38, 0.1);
+  --island-active-bg: linear-gradient(135deg, rgba(220, 38, 38, 0.16), rgba(225, 29, 72, 0.14), rgba(194, 65, 12, 0.11));
+  --island-active-border: rgba(220, 38, 38, 0.32);
+  --island-active-text: #991b1b;
+
+  --modal-bg-bottom: rgba(254, 242, 242, 0.89);
+  --modal-inner-glow: rgba(220, 38, 38, 0.08);
+
+  --accent-1: #dc2626;
+  --accent-2: #e11d48;
+  --accent-3: #c2410c;
+  --accent-focus: #b91c1c;
+  --accent-selection: rgba(220, 38, 38, 0.22);
+  --accent-soft-bg: rgba(220, 38, 38, 0.11);
+  --accent-soft-bg-2: rgba(225, 29, 72, 0.11);
+  --accent-soft-border: rgba(220, 38, 38, 0.3);
+  --accent-soft-glow: rgba(220, 38, 38, 0.26);
+  --accent-input-focus: rgba(220, 38, 38, 0.62);
+
+  --btn-primary-bg: linear-gradient(135deg, #dc2626 0%, #e11d48 54%, #c2410c 100%);
+  --btn-primary-shadow: 0 10px 24px -8px rgba(220, 38, 38, 0.42);
+  --btn-confirm-bg: linear-gradient(135deg, #fee2e2 0%, #fecaca 52%, #fca5a5 100%);
+  --btn-confirm-text: #450a0a;
+  --btn-confirm-border: rgba(220, 38, 38, 0.28);
+  --btn-confirm-shadow: 0 10px 24px -10px rgba(220, 38, 38, 0.32);
+  --toggle-on-bg: linear-gradient(270deg, #ef4444 0%, #e11d48 100%);
+  --toggle-on-border: rgba(248, 113, 113, 0.65);
+
+  --fav-bg: rgba(220, 38, 38, 0.12);
+  --fav-text: #b91c1c;
+
+  --tool-grad-0: linear-gradient(135deg, #ef4444 0%, #dc2626 52%, #991b1b 100%);
+  --tool-grad-1: linear-gradient(135deg, #fb7185 0%, #e11d48 52%, #9f1239 100%);
+  --tool-grad-2: linear-gradient(135deg, #fb923c 0%, #c2410c 52%, #b91c1c 100%);
+  --tool-grad-3: linear-gradient(135deg, #f43f5e 0%, #be123c 52%, #7f1d1d 100%);
+  --tool-shadow: rgba(220, 38, 38, 0.26);
+
+  --coin-front-bg: linear-gradient(135deg, #f87171 0%, #dc2626 52%, #7f1d1d 100%);
+  --coin-front-shadow: rgba(220, 38, 38, 0.42);
+  --coin-back-bg: linear-gradient(135deg, #fb7185 0%, #be123c 52%, #881337 100%);
+  --coin-back-shadow: rgba(190, 18, 60, 0.42);
+
+  --either-1-bg: linear-gradient(135deg, rgba(220, 38, 38, 0.16), rgba(239, 68, 68, 0.1));
+  --either-1-border: rgba(220, 38, 38, 0.54);
+  --either-1-glow: rgba(220, 38, 38, 0.34);
+  --either-2-bg: linear-gradient(135deg, rgba(194, 65, 12, 0.15), rgba(225, 29, 72, 0.1));
+  --either-2-border: rgba(225, 29, 72, 0.54);
+  --either-2-glow: rgba(225, 29, 72, 0.32);
+
+  --team-0-bg: linear-gradient(135deg, rgba(220, 38, 38, 0.13), rgba(248, 113, 113, 0.08));
+  --team-0-border: rgba(220, 38, 38, 0.28);
+  --team-1-bg: linear-gradient(135deg, rgba(225, 29, 72, 0.13), rgba(251, 113, 133, 0.08));
+  --team-1-border: rgba(225, 29, 72, 0.28);
+  --team-2-bg: linear-gradient(135deg, rgba(194, 65, 12, 0.13), rgba(251, 146, 60, 0.08));
+  --team-2-border: rgba(194, 65, 12, 0.26);
+  --team-3-bg: linear-gradient(135deg, rgba(159, 18, 57, 0.13), rgba(225, 29, 72, 0.07));
+  --team-3-border: rgba(159, 18, 57, 0.26);
+}
+
+.dark[data-palette="crimson"] {
+  --bg-canvas: #15080a;
+  --bg-mesh-1: rgba(248, 113, 113, 0.16);
+  --bg-mesh-2: rgba(251, 113, 133, 0.14);
+  --bg-mesh-3: rgba(251, 146, 60, 0.1);
+
+  --text-primary: #fef2f2;
+  --text-secondary: #c4a0a4;
+  --text-muted: #8c686d;
+  --text-accent: #fca5a5;
+  --text-accent-2: #fecdd3;
+
+  --panel-bg: rgba(38, 16, 19, 0.72);
+  --panel-bg-grad-a: rgba(252, 165, 165, 0.085);
+  --panel-bg-grad-b: rgba(28, 12, 15, 0.62);
+  --panel-border: rgba(252, 165, 165, 0.13);
+  --panel-border-hover: rgba(248, 113, 113, 0.38);
+
+  --island-bg-fallback: rgba(38, 16, 19, 0.9);
+  --island-bg-bottom: rgba(24, 10, 12, 0.7);
+  --island-inner-glow: rgba(248, 113, 113, 0.11);
+  --island-shadow:
+    inset 0 1px 0 rgba(254, 226, 226, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 18px 42px -12px rgba(0, 0, 0, 0.72),
+    0 6px 18px -6px rgba(248, 113, 113, 0.18);
+  --island-active-bg: linear-gradient(135deg, rgba(248, 113, 113, 0.24), rgba(251, 113, 133, 0.18), rgba(251, 146, 60, 0.14));
+  --island-active-border: rgba(248, 113, 113, 0.4);
+  --island-active-text: #fecaca;
+
+  --modal-bg-fallback: rgba(38, 16, 19, 0.92);
+  --modal-bg-bottom: rgba(24, 10, 12, 0.72);
+  --modal-inner-glow: rgba(248, 113, 113, 0.1);
+
+  --input-bg: rgba(21, 8, 10, 0.6);
+  --input-bg-focus: rgba(21, 8, 10, 0.82);
+
+  --accent-1: #f87171;
+  --accent-2: #fb7185;
+  --accent-3: #fb923c;
+  --accent-focus: #f87171;
+  --accent-selection: rgba(248, 113, 113, 0.3);
+  --accent-soft-bg: rgba(248, 113, 113, 0.16);
+  --accent-soft-bg-2: rgba(251, 113, 133, 0.14);
+  --accent-soft-border: rgba(248, 113, 113, 0.34);
+  --accent-soft-glow: rgba(248, 113, 113, 0.34);
+  --accent-input-focus: rgba(248, 113, 113, 0.7);
+
+  --btn-primary-bg: linear-gradient(135deg, #ef4444 0%, #e11d48 54%, #ea580c 100%);
+  --btn-primary-shadow: 0 10px 26px -8px rgba(248, 113, 113, 0.4);
+  --btn-confirm-bg: linear-gradient(135deg, #fecaca 0%, #fca5a5 52%, #f87171 100%);
+  --btn-confirm-text: #3b0808;
+  --btn-confirm-border: rgba(254, 226, 226, 0.46);
+  --btn-confirm-shadow: 0 12px 28px -10px rgba(248, 113, 113, 0.42);
+  --toggle-on-bg: linear-gradient(270deg, #f87171 0%, #fb7185 100%);
+  --toggle-on-border: rgba(252, 165, 165, 0.56);
+
+  --fav-bg: rgba(248, 113, 113, 0.22);
+  --fav-text: #fecaca;
+  --tool-shadow: rgba(239, 68, 68, 0.26);
+}
+
+/* =====================================================================
+   Base Styles
+   ===================================================================== */
 @layer base {
   html {
     direction: rtl;
@@ -170,7 +992,11 @@
     color: var(--text-primary);
     overflow-x: clip;
     font-feature-settings: "ss01", "tnum";
-    transition: background-color 220ms ease, color 220ms ease;
+    transition: background-color var(--dur-normal) ease, color var(--dur-normal) ease;
+  }
+
+  ::selection {
+    background: var(--accent-selection);
   }
 
   button,
@@ -185,7 +1011,7 @@
   a:focus-visible,
   input:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #06b6d4;
+    outline: 2px solid var(--accent-focus);
     outline-offset: 2px;
   }
 
@@ -205,12 +1031,14 @@
   }
 }
 
-/* Liquid Glass ambient canvas — fixed pseudo-element works reliably on mobile Chrome/Safari/WebView */
+/* =====================================================================
+   Liquid Glass Canvas & Surfaces
+   ===================================================================== */
 .shanski-bg {
   position: relative;
   isolation: isolate;
   background-color: var(--bg-canvas);
-  transition: background-color 240ms ease;
+  transition: background-color var(--dur-normal) ease;
 }
 
 .shanski-bg::before {
@@ -224,15 +1052,18 @@
     radial-gradient(ellipse 68% 48% at 18% 6%, var(--bg-mesh-1), transparent 65%),
     radial-gradient(ellipse 58% 44% at 88% 18%, var(--bg-mesh-2), transparent 65%),
     radial-gradient(ellipse 70% 50% at 50% 96%, var(--bg-mesh-3), transparent 70%);
-  transition: background-color 240ms ease;
+  transition: background-color var(--dur-normal) ease;
 }
 
-/* Standard frosted panel */
 .glass-panel {
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   box-shadow: inset 0 1px 0 var(--panel-highlight), var(--panel-shadow);
-  transition: border-color 160ms ease, transform 150ms ease, background-color 220ms ease, box-shadow 220ms ease;
+  transition:
+    border-color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out-expo),
+    background-color var(--dur-normal) ease,
+    box-shadow var(--dur-normal) ease;
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -243,11 +1074,22 @@
   }
 }
 
-.glass-panel-interactive:hover {
-  border-color: var(--panel-border-hover);
+.glass-panel-interactive {
+  will-change: transform;
 }
 
-/* Unified Floating Liquid Glass Island — shared by BOTH Top Header & Bottom Navigation */
+.glass-panel-interactive:hover {
+  border-color: var(--panel-border-hover);
+  box-shadow:
+    inset 0 1px 0 var(--panel-highlight),
+    var(--panel-shadow),
+    0 12px 26px -14px var(--accent-soft-glow);
+}
+
+.glass-panel-interactive:active {
+  transform: scale(0.985);
+}
+
 .liquid-island {
   position: relative;
   border-radius: 26px;
@@ -256,7 +1098,7 @@
   outline: 1px solid var(--island-outline);
   box-shadow: var(--island-shadow);
   overflow: hidden;
-  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  transition: background var(--dur-normal) ease, border-color var(--dur-normal) ease, box-shadow var(--dur-normal) ease;
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -269,7 +1111,6 @@
   }
 }
 
-/* Subtle top specular refraction sheen across Liquid Glass islands */
 .liquid-island::before {
   content: "";
   position: absolute;
@@ -280,7 +1121,6 @@
   z-index: 1;
 }
 
-/* Unified Liquid Glass surface for all popups, modals, and floating notifications */
 .liquid-modal {
   position: relative;
   border-radius: 26px;
@@ -289,7 +1129,7 @@
   outline: 1px solid var(--modal-outline);
   box-shadow: var(--modal-shadow);
   overflow: hidden;
-  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  transition: background var(--dur-normal) ease, border-color var(--dur-normal) ease, box-shadow var(--dur-normal) ease;
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -312,6 +1152,62 @@
   z-index: 1;
 }
 
+/* Dedicated Liquid Glass Adly container — applied ONLY when an ad is visibly rendered */
+.adly-glass-box {
+  position: relative;
+  width: 100%;
+  border-radius: 24px;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: inset 0 1px 0 var(--panel-highlight), var(--panel-shadow);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: adlyReveal var(--dur-normal) var(--ease-out-expo) both;
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .adly-glass-box {
+    background: linear-gradient(145deg, var(--panel-bg-grad-a) 0%, var(--panel-bg-grad-b) 100%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    backdrop-filter: blur(20px) saturate(145%);
+  }
+}
+
+.adly-glass-box::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--panel-highlight) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+.adly-mount-hidden {
+  position: relative;
+  width: 100%;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.adly-mount-visible {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
 .island-tab-active {
   background: var(--island-active-bg);
   border: 1px solid var(--island-active-border);
@@ -322,6 +1218,7 @@
 .glass-subtle {
   background: var(--subtle-bg);
   border: 1px solid var(--subtle-border);
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 .glass-divider {
@@ -332,7 +1229,7 @@
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   color: var(--text-primary);
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .glass-input::placeholder {
@@ -340,11 +1237,15 @@
 }
 
 .glass-input:focus {
-  border-color: rgba(6, 182, 212, 0.7);
+  border-color: var(--accent-input-focus);
   background: var(--input-bg-focus);
+  box-shadow: 0 0 0 3px var(--accent-soft-bg);
   outline: none;
 }
 
+/* =====================================================================
+   Semantic Text & Palette-Driven Component Utilities
+   ===================================================================== */
 .text-theme-primary {
   color: var(--text-primary);
 }
@@ -357,18 +1258,101 @@
 .text-theme-accent {
   color: var(--text-accent);
 }
+.text-theme-accent-2 {
+  color: var(--text-accent-2);
+}
+
+.accent-soft-badge {
+  background: linear-gradient(135deg, var(--accent-soft-bg), var(--accent-soft-bg-2));
+  border: 1px solid var(--accent-soft-border);
+  color: var(--text-accent);
+}
+
+.accent-soft-tile {
+  background: linear-gradient(135deg, var(--accent-soft-bg), var(--accent-soft-bg-2));
+  border: 1px solid var(--accent-soft-border);
+}
+
+.accent-stage {
+  background: linear-gradient(145deg, var(--accent-soft-bg), var(--accent-soft-bg-2));
+  border: 1px solid var(--accent-soft-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 38px -14px var(--accent-soft-glow);
+}
+
+.accent-hover-border:hover {
+  border-color: var(--accent-soft-border);
+}
+
+.fav-btn-active {
+  background: var(--fav-bg);
+  color: var(--fav-text);
+}
+
+.toggle-track-on {
+  background: var(--toggle-on-bg);
+  border-color: var(--toggle-on-border);
+}
+
+.tool-icon-badge {
+  background: var(--tool-grad-0);
+  box-shadow: 0 10px 22px -8px var(--tool-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform var(--dur-fast) var(--ease-out-expo), box-shadow var(--dur-fast) ease;
+}
+.tool-icon-badge[data-variant="1"] { background: var(--tool-grad-1); }
+.tool-icon-badge[data-variant="2"] { background: var(--tool-grad-2); }
+.tool-icon-badge[data-variant="3"] { background: var(--tool-grad-3); }
+
+.group:hover .tool-icon-badge {
+  transform: scale(1.045);
+}
+
+.coin-face-front {
+  background: var(--coin-front-bg);
+  box-shadow: 0 20px 50px -12px var(--coin-front-shadow);
+}
+
+.coin-face-back-theme {
+  background: var(--coin-back-bg);
+  box-shadow: 0 20px 50px -12px var(--coin-back-shadow);
+}
+
+.either-active-0 {
+  background: var(--either-1-bg);
+  border-color: var(--either-1-border);
+  box-shadow: 0 0 24px -6px var(--either-1-glow);
+}
+
+.either-active-1 {
+  background: var(--either-2-bg);
+  border-color: var(--either-2-border);
+  box-shadow: 0 0 24px -6px var(--either-2-glow);
+}
+
+.picker-item-active {
+  background: linear-gradient(270deg, var(--accent-soft-bg), var(--accent-soft-bg-2));
+  border-color: var(--accent-focus);
+  box-shadow: 0 0 22px -6px var(--accent-soft-glow);
+  transform: scale(1.02);
+}
+
+.team-card-0 { background: var(--team-0-bg); border-color: var(--team-0-border); }
+.team-card-1 { background: var(--team-1-bg); border-color: var(--team-1-border); }
+.team-card-2 { background: var(--team-2-bg); border-color: var(--team-2-border); }
+.team-card-3 { background: var(--team-3-bg); border-color: var(--team-3-border); }
+
+.wheel-pointer {
+  filter: drop-shadow(0 4px 10px var(--accent-soft-glow));
+}
 
 .btn-primary {
-  background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #7c3aed 100%);
+  background: var(--btn-primary-bg);
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 10px 24px -8px rgba(59, 130, 246, 0.5);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease, opacity 160ms ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), var(--btn-primary-shadow);
+  transition: transform var(--dur-fast) var(--ease-out-expo), filter var(--dur-fast) ease, opacity var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.07);
+  filter: brightness(1.06);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -384,7 +1368,7 @@
   background: var(--ghost-bg);
   border: 1px solid var(--ghost-border);
   color: var(--ghost-text);
-  transition: background-color 150ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out-expo), color var(--dur-fast) ease;
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -400,47 +1384,28 @@
   cursor: not-allowed;
 }
 
-/* Soft pistachio Liquid Glass button — strictly for the "فهمیدم" button inside result modals */
+/* Harmonized confirmation button inside result modals (follows active palette) */
+.btn-confirm,
 .btn-pistachio {
-  background: linear-gradient(135deg, #c1e1a6 0%, #a5d087 52%, #8ec070 100%);
-  color: #142b16;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.68),
-    inset 0 -1px 0 rgba(20, 43, 22, 0.1),
-    0 10px 24px -10px rgba(116, 168, 86, 0.55);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease, box-shadow 160ms ease;
+  background: var(--btn-confirm-bg);
+  color: var(--btn-confirm-text);
+  border: 1px solid var(--btn-confirm-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--btn-confirm-shadow);
+  transition: transform var(--dur-fast) var(--ease-out-expo), filter var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-.dark .btn-pistachio {
-  background: linear-gradient(135deg, #b8dca0 0%, #9bc97e 52%, #82b565 100%);
-  color: #102412;
-  border: 1px solid rgba(226, 244, 212, 0.42);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.52),
-    inset 0 -1px 0 rgba(16, 36, 18, 0.14),
-    0 12px 26px -10px rgba(130, 181, 101, 0.42);
-}
-
+.btn-confirm:hover:not(:disabled),
 .btn-pistachio:hover:not(:disabled) {
   filter: brightness(1.04);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    inset 0 -1px 0 rgba(20, 43, 22, 0.1),
-    0 14px 28px -10px rgba(116, 168, 86, 0.62);
 }
 
+.btn-confirm:active:not(:disabled),
 .btn-pistachio:active:not(:disabled) {
   transform: scale(0.97);
   filter: brightness(0.97);
 }
 
-.btn-pistachio:focus-visible {
-  outline: 2px solid #78ab5a;
-  outline-offset: 2px;
-}
-
-/* Soft rose-red Liquid Glass button — strictly for destructive popup action ("حذف این گزینه از گردونه") */
+/* Semantic soft danger action */
 .btn-soft-danger {
   background: linear-gradient(135deg, rgba(254, 226, 226, 0.92) 0%, rgba(254, 205, 211, 0.86) 52%, rgba(253, 180, 192, 0.82) 100%);
   color: #881337;
@@ -449,7 +1414,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
     inset 0 -1px 0 rgba(136, 19, 55, 0.08),
     0 8px 20px -10px rgba(225, 29, 72, 0.3);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  transition: transform var(--dur-fast) var(--ease-out-expo), filter var(--dur-fast) ease, box-shadow var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 .dark .btn-soft-danger {
@@ -464,30 +1429,42 @@
 
 .btn-soft-danger:hover:not(:disabled) {
   filter: brightness(1.04);
-  border-color: rgba(225, 29, 72, 0.36);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    inset 0 -1px 0 rgba(136, 19, 55, 0.1),
-    0 12px 24px -10px rgba(225, 29, 72, 0.42);
-}
-
-.dark .btn-soft-danger:hover:not(:disabled) {
-  filter: brightness(1.1);
-  border-color: rgba(251, 113, 133, 0.52);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 228, 230, 0.3),
-    inset 0 -1px 0 rgba(136, 19, 55, 0.2),
-    0 12px 28px -10px rgba(244, 63, 94, 0.48);
+  border-color: rgba(225, 29, 72, 0.38);
 }
 
 .btn-soft-danger:active:not(:disabled) {
   transform: scale(0.97);
-  filter: brightness(0.96);
 }
 
 .btn-soft-danger:focus-visible {
   outline: 2px solid #f43f5e;
   outline-offset: 2px;
+}
+
+/* Smooth CSS Grid Accordion for CollapsibleOptions */
+.collapsible-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-normal) var(--ease-out-expo), opacity var(--dur-fast) ease;
+}
+
+.collapsible-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapsible-inner {
+  overflow: hidden;
+}
+
+/* Subtle interactive press feedback utility */
+.press-subtle {
+  transition: transform var(--dur-fast) var(--ease-out-expo), background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.press-subtle:active:not(:disabled) {
+  transform: scale(0.94);
 }
 
 .overlay-backdrop {
@@ -502,6 +1479,7 @@
   }
 }
 
+/* Safe area & viewport layout helpers */
 .app-viewport-min-h {
   min-height: var(--eitaa-viewport-stable-height, 100dvh);
 }
@@ -573,7 +1551,9 @@
   transform: rotateY(180deg);
 }
 
-/* Dice Roll Shake */
+/* =====================================================================
+   Keyframes — Refined, Compositor-Only Animations
+   ===================================================================== */
 @keyframes diceTumble {
   0% { transform: rotate(0deg) scale(1); }
   20% { transform: rotate(-18deg) scale(0.92); }
@@ -586,10 +1566,40 @@
   animation: diceTumble 420ms ease-in-out infinite;
 }
 
+@keyframes viewEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-view-enter {
+  animation: viewEnter var(--dur-normal) var(--ease-out-expo) both;
+}
+
+@keyframes cardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-card-enter {
+  animation: cardEnter var(--dur-normal) var(--ease-out-expo) both;
+}
+
 @keyframes resultPop {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: translateY(8px) scale(0.97);
   }
   100% {
     opacity: 1;
@@ -598,13 +1608,24 @@
 }
 
 .animate-result-pop {
-  animation: resultPop 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: resultPop 220ms var(--ease-out-expo) both;
+}
+
+@keyframes adlyReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes slideUp {
   0% {
     opacity: 0;
-    transform: translateY(18px) scale(0.97);
+    transform: translateY(14px) scale(0.975);
   }
   100% {
     opacity: 1;
@@ -613,7 +1634,23 @@
 }
 
 .animate-slide-up {
-  animation: slideUp 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideUp 220ms var(--ease-out-expo) both;
+}
+
+@keyframes toastIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.animate-toast-in {
+  transform: translate(-50%, 0);
+  animation: toastIn 200ms var(--ease-out-expo) both;
 }
 
 @keyframes backdropIn {
@@ -621,14 +1658,23 @@
   100% { opacity: 1; }
 }
 
+@keyframes backdropOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 .animate-backdrop-in {
-  animation: backdropIn 180ms ease-out;
+  animation: backdropIn 180ms ease-out both;
+}
+
+.animate-backdrop-out {
+  animation: backdropOut 150ms ease-in both;
 }
 
 @keyframes modalIn {
   0% {
     opacity: 0;
-    transform: scale(0.93) translateY(8px);
+    transform: scale(0.94) translateY(10px);
   }
   100% {
     opacity: 1;
@@ -636,25 +1682,326 @@
   }
 }
 
+@keyframes modalOut {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
 .animate-modal-in {
-  animation: modalIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalIn 220ms var(--ease-out-expo) both;
+}
+
+.animate-modal-out {
+  animation: modalOut 150ms ease-in both;
+}
+
+@keyframes checkPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-check-pop {
+  animation: checkPop 180ms var(--ease-out-expo) both;
+}
+
+/* =====================================================================
+   Liquid Glass Palette Cards — True 6px Beveled Tinted Glass Frame
+   ===================================================================== */
+.palette-glass-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 6px;
+  border: 0;
+  border-radius: 18px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      var(--pg-rim-a) 38%,
+      var(--pg-rim-b) 74%,
+      rgba(255, 255, 255, 0.24) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset -1px 0 0 rgba(15, 23, 42, 0.06),
+    0 2px 8px -4px rgba(15, 23, 42, 0.12);
+  transform: translateZ(0);
+  transition:
+    transform var(--dur-fast) var(--ease-out-expo),
+    box-shadow var(--dur-normal) var(--ease-out-expo),
+    filter var(--dur-normal) ease;
+  cursor: pointer;
+}
+
+.dark .palette-glass-card {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      var(--pg-rim-a) 38%,
+      var(--pg-rim-b) 76%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(0, 0, 0, 0.22),
+    0 4px 12px -6px rgba(0, 0, 0, 0.48);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .palette-glass-card {
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
+    backdrop-filter: blur(14px) saturate(155%);
+  }
+}
+
+/* Specular rim sweep positioned behind the inner frosted face (strictly on the 6px border) */
+.palette-glass-card::after {
+  content: "";
+  position: absolute;
+  inset: -25% -60%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.56) 50%,
+    transparent 60%
+  );
+  transform: translate3d(-45%, 0, 0);
+  opacity: 0;
+  transition: opacity var(--dur-normal) ease;
+}
+
+.dark .palette-glass-card::after {
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 60%
+  );
+}
+
+/* Top micro-reflection line along the outer glass bevel */
+.palette-glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 14% auto 14%;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+  opacity: 0.72;
+  transition: opacity var(--dur-normal) ease;
+}
+
+.dark .palette-glass-card::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.48) 50%, transparent 100%);
+  opacity: 0.6;
+}
+
+.palette-glass-card:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.1),
+    0 6px 16px -8px var(--pg-glow);
+}
+
+.dark .palette-glass-card:hover {
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 8px 18px -8px var(--pg-glow);
+}
+
+.palette-glass-card:hover::after {
+  opacity: 0.85;
+  animation: paletteRimSheen 720ms var(--ease-out-expo) 1 both;
+}
+
+.palette-glass-card:active {
+  transform: scale(0.965);
+  filter: brightness(0.99);
+}
+
+/* Selected state — richer translucent colored glass rim & controlled depth */
+.palette-glass-card[data-active="true"] {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.44) 0%,
+      var(--pg-rim-a) 28%,
+      var(--pg-rim-b) 72%,
+      var(--pg-rim-a) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.86),
+    inset 0 -1.5px 1px rgba(15, 23, 42, 0.14),
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    0 8px 20px -10px var(--pg-glow),
+    0 2px 6px -2px rgba(15, 23, 42, 0.1);
+  animation: paletteCardActivate 260ms var(--ease-out-expo) both;
+}
+
+.dark .palette-glass-card[data-active="true"] {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      var(--pg-rim-a) 30%,
+      var(--pg-rim-b) 72%,
+      var(--pg-rim-a) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 1px rgba(0, 0, 0, 0.42),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    0 8px 22px -10px var(--pg-glow),
+    0 4px 10px -4px rgba(0, 0, 0, 0.5);
+}
+
+.palette-glass-card[data-active="true"]::before {
+  opacity: 1;
+}
+
+.palette-glass-card[data-active="true"]::after {
+  opacity: 0.55;
+  animation: paletteRimSheenAmbient 7s ease-in-out infinite;
+}
+
+/* Inner concentric frosted glass face (18px outer - 6px frame = 12px inner) */
+.palette-glass-face {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 249, 255, 0.78) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.92),
+    0 1px 2px rgba(255, 255, 255, 0.55);
+  transition: background var(--dur-normal) ease, box-shadow var(--dur-normal) ease, color var(--dur-fast) ease;
+}
+
+.dark .palette-glass-face {
+  background: linear-gradient(180deg, rgba(16, 23, 38, 0.86) 0%, rgba(11, 16, 28, 0.9) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.palette-glass-card[data-active="true"] .palette-glass-face {
+  background:
+    linear-gradient(180deg, var(--pg-face-tint) 0%, rgba(255, 255, 255, 0.84) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.07),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.dark .palette-glass-card[data-active="true"] .palette-glass-face {
+  background:
+    linear-gradient(180deg, var(--pg-face-tint) 0%, rgba(12, 18, 30, 0.88) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+}
+
+@keyframes paletteRimSheen {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(55%, 0, 0); }
+}
+
+@keyframes paletteRimSheenAmbient {
+  0%, 72% {
+    transform: translate3d(-55%, 0, 0);
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.55;
+  }
+  92% {
+    transform: translate3d(55%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(55%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes paletteCardActivate {
+  0% { transform: scale(0.975); }
+  65% { transform: scale(1.012); }
+  100% { transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-dice-tumble,
+  .animate-view-enter,
+  .animate-card-enter,
   .animate-result-pop,
   .animate-slide-up,
+  .animate-toast-in,
   .animate-backdrop-in,
-  .animate-modal-in {
+  .animate-backdrop-out,
+  .animate-modal-in,
+  .animate-modal-out,
+  .animate-check-pop,
+  .adly-glass-box,
+  .palette-glass-card,
+  .palette-glass-card::after {
     animation: none !important;
+  }
+  .palette-glass-card::after {
+    display: none !important;
+  }
+  .collapsible-grid {
+    transition: none !important;
   }
   .coin-body {
     transition-duration: 120ms !important;
   }
   .liquid-island,
+  .liquid-modal,
   .glass-panel,
+  .glass-panel-interactive,
+  .tool-icon-badge,
+  .press-subtle,
+  .btn-primary,
+  .btn-ghost,
+  .btn-confirm,
+  .btn-pistachio,
+  .btn-soft-danger,
+  .palette-glass-card,
+  .palette-glass-face,
   body,
-  .shanski-bg {
+  .shanski-bg,
+  .shanski-bg::before {
     transition-duration: 0ms !important;
   }
 }

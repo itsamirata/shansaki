@@ -1,6 +1,6 @@
 import { Clock, Copy, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { TOOL_MAP } from '../../data/tools';
+import { getToolIconVariant, TOOL_MAP } from '../../data/tools';
 import type { HistoryEntry, ToolId } from '../../types/app';
 import { copyText } from '../../utils/feedback';
 import { formatPersianTime, toPersianDigits } from '../../utils/random';
@@ -37,8 +37,8 @@ export function HistoryView({
 
   if (history.length === 0) {
     return (
-      <div className="max-w-md mx-auto glass-panel rounded-3xl p-8 text-center animate-result-pop mt-4">
-        <div className="w-16 h-16 rounded-2xl bg-cyan-500/15 text-theme-accent inline-flex items-center justify-center mb-4">
+      <div className="max-w-md mx-auto glass-panel rounded-3xl p-8 text-center animate-view-enter mt-4">
+        <div className="accent-soft-badge w-16 h-16 rounded-2xl inline-flex items-center justify-center mb-4">
           <Clock className="w-8 h-8" />
         </div>
         <h2 className="text-lg font-bold text-theme-primary">تاریخچه خالی است</h2>
@@ -50,7 +50,7 @@ export function HistoryView({
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4 animate-result-pop">
+    <div className="max-w-3xl mx-auto space-y-4 animate-view-enter">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-theme-primary">تاریخچه نتایج</h1>
@@ -100,18 +100,16 @@ export function HistoryView({
       )}
 
       <div className="space-y-2.5">
-        {filtered.map((entry) => {
-          const meta = TOOL_MAP.get(entry.toolId);
-          return (
+        {filtered.map((entry, idx) => (
             <div
               key={entry.id}
-              className="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3"
+              style={{ animationDelay: `${Math.min(idx * 20, 180)}ms` }}
+              className="glass-panel animate-card-enter rounded-2xl p-4 flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div
-                  className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${
-                    meta?.accent ?? 'from-cyan-500 to-blue-600'
-                  } inline-flex items-center justify-center text-white shrink-0`}
+                  data-variant={getToolIconVariant(entry.toolId)}
+                  className="tool-icon-badge w-11 h-11 rounded-2xl inline-flex items-center justify-center text-white shrink-0"
                 >
                   <ToolIcon id={entry.toolId} className="w-5 h-5" />
                 </div>
@@ -157,8 +155,7 @@ export function HistoryView({
                 </button>
               </div>
             </div>
-          );
-        })}
+        ))}
       </div>
 
       <ConfirmSheet

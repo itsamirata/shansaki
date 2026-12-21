@@ -1,6 +1,7 @@
 import { Plus, RotateCw, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { WHEEL_PALETTE, WHEEL_PRESETS } from '../../data/tools';
+import { getPalette } from '../../data/palettes';
+import { WHEEL_PRESETS } from '../../data/tools';
 import type { AppSettings, SavedToolState, ToolId } from '../../types/app';
 import { playTick, playWin } from '../../utils/feedback';
 import { randomInt, toPersianDigits } from '../../utils/random';
@@ -36,6 +37,9 @@ export function WheelTool({
   const lastSliceRef = useRef(-1);
 
   const isDark = settings.theme === 'dark';
+  const activePalette = getPalette(settings.palette);
+  const modePalette = isDark ? activePalette.dark : activePalette.light;
+  const wheelColors = activePalette.wheelColors;
 
   const drawWheel = useCallback(
     (angleRad: number) => {
@@ -58,9 +62,9 @@ export function WheelTool({
       const radius = size / 2 - 12;
 
       const ringGrad = ctx.createLinearGradient(0, 0, size, size);
-      ringGrad.addColorStop(0, isDark ? 'rgba(34,211,238,0.75)' : 'rgba(6,182,212,0.85)');
-      ringGrad.addColorStop(0.5, isDark ? 'rgba(59,130,246,0.6)' : 'rgba(59,130,246,0.75)');
-      ringGrad.addColorStop(1, isDark ? 'rgba(139,92,246,0.75)' : 'rgba(124,58,237,0.85)');
+      ringGrad.addColorStop(0, modePalette.wheelRing[0]);
+      ringGrad.addColorStop(0.5, modePalette.wheelRing[1]);
+      ringGrad.addColorStop(1, modePalette.wheelRing[2]);
       ctx.beginPath();
       ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.9)';
@@ -92,7 +96,7 @@ export function WheelTool({
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, radius, start, end);
         ctx.closePath();
-        ctx.fillStyle = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+        ctx.fillStyle = wheelColors[i % wheelColors.length];
         ctx.fill();
 
         ctx.lineWidth = 2;
@@ -125,7 +129,7 @@ export function WheelTool({
 
       ctx.beginPath();
       ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-      ctx.fillStyle = isDark ? '#070b14' : '#ffffff';
+      ctx.fillStyle = isDark ? modePalette.canvas : '#ffffff';
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = ringGrad;
@@ -133,10 +137,10 @@ export function WheelTool({
 
       ctx.beginPath();
       ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-      ctx.fillStyle = isDark ? '#22d3ee' : '#0891b2';
+      ctx.fillStyle = modePalette.wheelCenterDot;
       ctx.fill();
     },
-    [options, isDark]
+    [options, isDark, modePalette, wheelColors]
   );
 
   useEffect(() => {
@@ -263,7 +267,7 @@ export function WheelTool({
         <div className="relative w-full max-w-[330px] sm:max-w-[350px] aspect-square flex items-center justify-center">
           <div
             aria-hidden="true"
-            className="absolute -top-1 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[13px] border-l-transparent border-r-[13px] border-r-transparent border-t-[24px] border-t-slate-900 dark:border-t-white drop-shadow-[0_4px_10px_rgba(34,211,238,0.65)]"
+            className="wheel-pointer absolute -top-1 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[13px] border-l-transparent border-r-[13px] border-r-transparent border-t-[24px] border-t-slate-900 dark:border-t-white"
           />
           <canvas
             ref={canvasRef}
@@ -329,7 +333,7 @@ export function WheelTool({
                 <span
                   aria-hidden="true"
                   className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: WHEEL_PALETTE[idx % WHEEL_PALETTE.length] }}
+                  style={{ backgroundColor: wheelColors[idx % wheelColors.length] }}
                 />
                 <span className="text-sm text-theme-primary truncate">{opt}</span>
               </div>

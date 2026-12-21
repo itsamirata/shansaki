@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 let activeModalCount = 0;
@@ -52,6 +52,8 @@ function unlockBackgroundScroll() {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const EXIT_DURATION_MS = 150;
+
 interface ModalProps {
   open: boolean;
   onClose?: () => void;
@@ -66,8 +68,7 @@ interface ModalProps {
 /**
  * Unified centered Liquid Glass Modal used for all results, confirmations, and warnings.
  * - Mounted via portal at z-[100] (strictly above fixed header & footer).
- * - Full-screen dimmed + blurred backdrop blocks background interaction.
- * - Does NOT close on backdrop click; only explicit UI controls close it.
+ * - Smooth enter & exit animations respecting prefers-reduced-motion.
  * - Locks & restores background scroll position cleanly.
  * - Traps keyboard focus inside the dialog and restores focus on close.
  */
@@ -81,11 +82,46 @@ export function Modal({
   size = 'sm',
   children,
 }: ModalProps) {
+  const [rendered, setRendered] = useState(open);
+  const [exiting, setExiting] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const lastChildrenRef = useRef<ReactNode>(children);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  if (open) {
+    lastChildrenRef.current = children;
+  }
 
   useEffect(() => {
-    if (!open) return;
+    if (open) {
+      setRendered(true);
+      setExiting(false);
+      return;
+    }
+    if (!rendered) return;
+
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      setRendered(false);
+      setExiting(false);
+      return;
+    }
+
+    setExiting(true);
+    const timer = window.setTimeout(() => {
+      setRendered(false);
+      setExiting(false);
+    }, EXIT_DURATION_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [open, rendered]);
+
+  useEffect(() => {
+    if (!rendered || exiting) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     lockBackgroundScroll();
@@ -102,9 +138,9 @@ export function Modal({
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && closeOnEscape && onClose) {
+      if (e.key === 'Escape' && closeOnEscape && onCloseRef.current) {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === 'Tab' && panelRef.current) {
@@ -139,19 +175,19 @@ export function Modal({
         previousFocusRef.current.focus({ preventScroll: true });
       }
     };
-  }, [open, closeOnEscape, onClose]);
+  }, [rendered, exiting, closeOnEscape]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!rendered || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overlay-backdrop animate-backdrop-in"
+      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overlay-backdrop ${
+        exiting ? 'animate-backdrop-out pointer-events-none' : 'animate-backdrop-in'
+      }`}
       onClick={(e) => {
-        // Deliberately block clicks from reaching background and do NOT dismiss on backdrop click
         e.stopPropagation();
       }}
       onTouchMove={(e) => {
-        // Prevent accidental background touch scroll outside modal panel
         if (e.target === e.currentTarget) {
           e.preventDefault();
         }
@@ -167,9 +203,11 @@ export function Modal({
         onClick={(e) => e.stopPropagation()}
         className={`liquid-modal w-full ${
           size === 'md' ? 'max-w-lg' : 'max-w-sm'
-        } max-h-[82dvh] flex flex-col animate-modal-in focus:outline-none`}
+        } max-h-[82dvh] flex flex-col focus:outline-none ${
+          exiting ? 'animate-modal-out' : 'animate-modal-in'
+        }`}
       >
-        {children}
+        {open ? children : lastChildrenRef.current}
       </div>
     </div>,
     document.body

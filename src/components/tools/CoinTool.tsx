@@ -51,21 +51,21 @@ export function CoinTool({ settings, onAddHistory, onNotify }: ToolProps) {
           className="coin-body relative w-48 h-48 sm:w-56 sm:h-56 rounded-full cursor-pointer touch-manipulation"
           style={{ transform: `rotateY(${rotationY}deg)` }}
         >
-          <div className="coin-face absolute inset-0 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-2 shadow-[0_20px_50px_-12px_rgba(34,211,238,0.5)]">
+          <div className="coin-face coin-face-front absolute inset-0 rounded-full p-2">
             <div className="w-full h-full rounded-full border-2 border-white/45 bg-gradient-to-b from-white/20 to-transparent flex flex-col items-center justify-center">
               <span className="text-5xl sm:text-6xl font-black text-white drop-shadow-md">
                 شیر
               </span>
-              <span className="text-xs text-cyan-50/90 mt-1.5 font-medium">روی سکه</span>
+              <span className="text-xs text-white/90 mt-1.5 font-medium">روی سکه</span>
             </div>
           </div>
 
-          <div className="coin-face coin-face-back absolute inset-0 rounded-full bg-gradient-to-br from-violet-400 via-purple-500 to-indigo-700 p-2 shadow-[0_20px_50px_-12px_rgba(139,92,246,0.5)]">
+          <div className="coin-face coin-face-back coin-face-back-theme absolute inset-0 rounded-full p-2">
             <div className="w-full h-full rounded-full border-2 border-white/45 bg-gradient-to-b from-white/20 to-transparent flex flex-col items-center justify-center">
               <span className="text-5xl sm:text-6xl font-black text-white drop-shadow-md">
                 خط
               </span>
-              <span className="text-xs text-violet-50/90 mt-1.5 font-medium">پشت سکه</span>
+              <span className="text-xs text-white/90 mt-1.5 font-medium">پشت سکه</span>
             </div>
           </div>
         </button>

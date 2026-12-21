@@ -20,7 +20,7 @@ export function CollapsibleOptions({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full min-h-[44px] flex items-center justify-between text-sm font-medium text-theme-secondary hover:text-theme-primary transition-colors px-1"
+        className="w-full min-h-[44px] flex items-center justify-between text-sm font-medium text-theme-secondary hover:text-theme-primary transition-colors px-1 rounded-xl"
       >
         <span>{title}</span>
         <ChevronDown
@@ -29,7 +29,15 @@ export function CollapsibleOptions({
           }`}
         />
       </button>
-      {open && <div className="pt-2 space-y-2 animate-result-pop">{children}</div>}
+      <div
+        className="collapsible-grid"
+        data-open={open}
+        aria-hidden={!open}
+      >
+        <div className="collapsible-inner">
+          <div className="pt-2 space-y-2">{children}</div>
+        </div>
+      </div>
     </div>
   );
 }

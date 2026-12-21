@@ -1,5 +1,6 @@
-import { Moon, RotateCcw, Smartphone, Sun, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Moon, Palette, RotateCcw, Smartphone, Sun, Trash2 } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import { APP_PALETTES, resolvePaletteId, type AppPaletteId } from '../../data/palettes';
 import type { AppSettings, AppTheme } from '../../types/app';
 import { toPersianDigits } from '../../utils/random';
 import { ConfirmSheet } from '../ui/ConfirmSheet';
@@ -29,13 +30,26 @@ export function SettingsView({
   onNotify,
 }: SettingsViewProps) {
   const [confirmMode, setConfirmMode] = useState<'history' | 'reset' | null>(null);
+  const activePaletteId = resolvePaletteId(settings.palette);
 
   const setTheme = (theme: AppTheme) => {
     onUpdateSettings({ ...settings, theme });
   };
 
+  const setPalette = (palette: AppPaletteId) => {
+    if (palette === activePaletteId) return;
+    onUpdateSettings({ ...settings, palette });
+    const meta = APP_PALETTES.find((p) => p.id === palette);
+    if (meta) {
+      onNotify(`رنگ‌بندی «${meta.name}» فعال شد`);
+    }
+  };
+
+  const activePaletteMeta =
+    APP_PALETTES.find((p) => p.id === activePaletteId) ?? APP_PALETTES[0];
+
   return (
-    <div className="max-w-xl mx-auto space-y-5 animate-result-pop">
+    <div className="max-w-xl mx-auto space-y-5 animate-view-enter">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-theme-primary">تنظیمات</h1>
         <p className="text-xs text-theme-secondary mt-1">
@@ -50,7 +64,8 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => setTheme('dark')}
-            className={`min-h-[46px] rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all ${
+            aria-pressed={settings.theme === 'dark'}
+            className={`press-subtle min-h-[46px] rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all duration-200 ${
               settings.theme === 'dark'
                 ? 'island-tab-active'
                 : 'text-theme-secondary hover:text-theme-primary'
@@ -62,7 +77,8 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => setTheme('light')}
-            className={`min-h-[46px] rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all ${
+            aria-pressed={settings.theme === 'light'}
+            className={`press-subtle min-h-[46px] rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all duration-200 ${
               settings.theme === 'light'
                 ? 'island-tab-active'
                 : 'text-theme-secondary hover:text-theme-primary'
@@ -73,6 +89,60 @@ export function SettingsView({
           </button>
         </div>
       </div>
+
+      {/* Curated Color Palettes — synced across both Light and Dark modes */}
+      <section className="glass-panel rounded-3xl p-4 sm:p-5" aria-labelledby="palette-section-title">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Palette className="w-4 h-4 text-theme-accent shrink-0" />
+            <h2 id="palette-section-title" className="text-sm font-bold text-theme-primary">
+              رنگ‌بندی برنامه
+            </h2>
+          </div>
+          <span className="text-[11px] font-semibold text-theme-accent shrink-0">
+            {activePaletteMeta.name}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {APP_PALETTES.map((palette) => {
+            const isActive = palette.id === activePaletteId;
+            const isDark = settings.theme === 'dark';
+            const modeMeta = isDark ? palette.dark : palette.light;
+            const [c1, c2] = modeMeta.swatches;
+
+            const cardVars = {
+              '--pg-rim-a': isActive ? `${c1}${isDark ? 'd9' : 'cf'}` : `${c1}${isDark ? '5e' : '54'}`,
+              '--pg-rim-b': isActive ? `${c2}${isDark ? 'c4' : 'bc'}` : `${c2}${isDark ? '44' : '3d'}`,
+              '--pg-glow': isActive ? `${c1}${isDark ? '78' : '66'}` : `${c1}${isDark ? '40' : '36'}`,
+              '--pg-face-tint': `${c1}${isDark ? '24' : '18'}`,
+            } as CSSProperties;
+
+            return (
+              <button
+                key={palette.id}
+                type="button"
+                onClick={() => setPalette(palette.id)}
+                aria-pressed={isActive}
+                aria-label={`انتخاب رنگ‌بندی ${palette.name}`}
+                data-active={isActive ? 'true' : 'false'}
+                style={cardVars}
+                className="palette-glass-card w-full"
+              >
+                <span
+                  className={`palette-glass-face text-xs ${
+                    isActive
+                      ? 'font-extrabold text-theme-primary'
+                      : 'font-semibold text-theme-secondary'
+                  }`}
+                >
+                  <span className="truncate">{palette.name}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Sound & Haptic */}
       <div className="glass-panel rounded-3xl p-5 space-y-1">

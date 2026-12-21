@@ -135,9 +135,7 @@ export function PickerTool({
             <div
               key={`${item}-${idx}`}
               className={`flex items-center justify-between gap-2 rounded-2xl px-4 min-h-[50px] border transition-all duration-150 ${
-                isActive
-                  ? 'bg-gradient-to-l from-cyan-500/25 via-blue-500/20 to-violet-500/25 border-cyan-400/70 shadow-[0_0_24px_-6px_rgba(34,211,238,0.45)] scale-[1.02]'
-                  : 'glass-subtle'
+                isActive ? 'picker-item-active' : 'glass-subtle'
               }`}
             >
               <span className="text-sm font-medium text-theme-primary truncate">{item}</span>

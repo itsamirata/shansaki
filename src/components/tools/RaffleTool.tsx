@@ -100,7 +100,7 @@ export function RaffleTool({
                     className="glass-subtle flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/20 to-violet-500/20 text-theme-accent font-bold text-sm inline-flex items-center justify-center shrink-0 tabular-nums">
+                      <span className="accent-soft-badge w-8 h-8 rounded-xl font-bold text-sm inline-flex items-center justify-center shrink-0 tabular-nums">
                         {toPersianDigits(idx + 1)}
                       </span>
                       <span className="text-sm sm:text-base font-bold text-theme-primary truncate">

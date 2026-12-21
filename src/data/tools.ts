@@ -101,6 +101,11 @@ export const TOOLS: ToolMeta[] = [
 
 export const TOOL_MAP = new Map<string, ToolMeta>(TOOLS.map((t) => [t.id, t]));
 
+export function getToolIconVariant(toolId: string): 0 | 1 | 2 | 3 {
+  const index = TOOLS.findIndex((t) => t.id === toolId);
+  return ((index >= 0 ? index : 0) % 4) as 0 | 1 | 2 | 3;
+}
+
 export const WHEEL_PALETTE = [
   '#0891b2', // cyan-600
   '#4f46e5', // indigo-600

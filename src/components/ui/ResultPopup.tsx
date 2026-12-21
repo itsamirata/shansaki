@@ -96,7 +96,7 @@ export function ResultPopup({ result, onClose, onNotify }: ResultPopupProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="btn-pistachio flex-1 min-w-0 min-h-[50px] px-5 rounded-2xl text-sm sm:text-base font-extrabold"
+                className="btn-confirm flex-1 min-w-0 min-h-[50px] px-5 rounded-2xl text-sm sm:text-base font-extrabold"
               >
                 فهمیدم
               </button>

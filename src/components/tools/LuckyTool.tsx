@@ -101,7 +101,7 @@ export function LuckyTool({
         </div>
       ) : (
         <div className="py-8 text-theme-secondary">
-          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-500/20 to-cyan-500/20 border border-cyan-500/25 flex items-center justify-center mx-auto mb-4">
+          <div className="accent-stage w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4">
             <Sparkles className="w-10 h-10 text-theme-accent" />
           </div>
           <p className="text-sm leading-7 max-w-xs mx-auto">

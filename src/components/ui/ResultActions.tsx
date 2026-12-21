@@ -41,12 +41,12 @@ export function ResultActions({
     >
       {copied ? (
         <>
-          <Check className="w-4 h-4 text-cyan-600 dark:text-cyan-300 shrink-0" />
+          <Check className="w-4 h-4 text-theme-accent shrink-0 animate-check-pop" />
           <span>کپی شد</span>
         </>
       ) : (
         <>
-          <Copy className="w-4 h-4 text-cyan-600 dark:text-cyan-300 shrink-0" />
+          <Copy className="w-4 h-4 text-theme-accent shrink-0" />
           <span>کپی</span>
         </>
       )}

@@ -110,13 +110,13 @@ export function FavoriteButton({
         onToggle();
       }}
       aria-label={active ? `حذف ${label} از علاقه‌مندی‌ها` : `افزودن ${label} به علاقه‌مندی‌ها`}
-      className={`min-w-[40px] min-h-[40px] rounded-full inline-flex items-center justify-center transition-colors ${
+      className={`press-subtle min-w-[40px] min-h-[40px] rounded-full inline-flex items-center justify-center ${
         active
-          ? 'text-violet-600 dark:text-violet-300 bg-violet-500/15'
+          ? 'fav-btn-active'
           : 'text-theme-secondary hover:text-theme-primary hover:bg-black/5 dark:hover:bg-white/10'
       }`}
     >
-      <Heart className={`w-4 h-4 ${active ? 'fill-current' : ''}`} />
+      <Heart className={`w-4 h-4 transition-transform duration-150 ${active ? 'fill-current scale-105' : ''}`} />
     </button>
   );
 }

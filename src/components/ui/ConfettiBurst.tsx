@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { getPalette, type AppPaletteId } from '../../data/palettes';
 
 interface ConfettiBurstProps {
   triggerKey: number;
+  palette?: AppPaletteId;
 }
 
 interface Particle {
@@ -16,10 +18,9 @@ interface Particle {
   vrot: number;
 }
 
-const COLORS = ['#22d3ee', '#3b82f6', '#8b5cf6', '#a78bfa', '#2dd4bf', '#f8fafc'];
-
-export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
+export function ConfettiBurst({ triggerKey, palette }: ConfettiBurstProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const colors = getPalette(palette).confettiColors;
 
   useEffect(() => {
     if (triggerKey <= 0) return;
@@ -49,7 +50,7 @@ export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 3.5,
         size: 5 + Math.random() * 5,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        color: colors[Math.floor(Math.random() * colors.length)],
         alpha: 1,
         rot: Math.random() * 360,
         vrot: (Math.random() - 0.5) * 12,
@@ -95,7 +96,7 @@ export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
       cancelAnimationFrame(rafId);
       ctx.clearRect(0, 0, width, height);
     };
-  }, [triggerKey]);
+  }, [triggerKey, colors]);
 
   return (
     <canvas

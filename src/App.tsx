@@ -21,6 +21,7 @@ import { HistoryView } from './components/views/HistoryView';
 import { HomeView } from './components/views/HomeView';
 import { SettingsView } from './components/views/SettingsView';
 import { AdlyPlacement } from './components/AdlyPlacement';
+import { getPaletteCanvasHex, resolvePaletteId } from './data/palettes';
 import { TOOL_MAP } from './data/tools';
 import {
   DEFAULT_SETTINGS,
@@ -68,9 +69,14 @@ export default function App() {
   const [favorites, setFavorites] = useState<ToolId[]>(() =>
     loadJSON<ToolId[]>(STORAGE_KEYS.favorites, ['wheel', 'dice', 'raffle'])
   );
-  const [settings, setSettings] = useState<AppSettings>(() =>
-    loadJSON<AppSettings>(STORAGE_KEYS.settings, DEFAULT_SETTINGS)
-  );
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    const loaded = loadJSON<AppSettings>(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+    return {
+      ...DEFAULT_SETTINGS,
+      ...loaded,
+      palette: resolvePaletteId(loaded?.palette),
+    };
+  });
   const [toolState, setToolState] = useState<SavedToolState>(() =>
     loadJSON<SavedToolState>(STORAGE_KEYS.toolState, DEFAULT_TOOL_STATE)
   );
@@ -87,7 +93,7 @@ export default function App() {
   useEffect(() => saveJSON(STORAGE_KEYS.settings, settings), [settings]);
   useEffect(() => saveJSON(STORAGE_KEYS.toolState, toolState), [toolState]);
 
-  // Apply theme class & browser theme-color globally
+  // Apply theme class, active palette attribute, & browser theme-color globally
   useEffect(() => {
     const root = document.documentElement;
     if (settings.theme === 'dark') {
@@ -95,11 +101,13 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    const paletteId = resolvePaletteId(settings.palette);
+    root.setAttribute('data-palette', paletteId);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', settings.theme === 'dark' ? '#070b14' : '#eef4fb');
+      meta.setAttribute('content', getPaletteCanvasHex(settings.theme, paletteId));
     }
-  }, [settings.theme]);
+  }, [settings.theme, settings.palette]);
 
   // Keep a home entry behind a deep-linked inner route so Back never leaves the mini app.
   useEffect(() => {
@@ -253,6 +261,7 @@ export default function App() {
     showBackButton: Boolean(activeTool || activeTab !== 'home'),
     onBack: handleEitaaBack,
     theme: settings.theme,
+    palette: settings.palette,
     onSystemThemeChange: handleSystemThemeChange,
     hasManualThemeOverride,
   });
@@ -325,7 +334,7 @@ export default function App() {
 
   return (
     <div className="shanski-bg app-viewport-min-h flex flex-col text-theme-primary">
-      <ConfettiBurst triggerKey={confettiKey} />
+      <ConfettiBurst triggerKey={confettiKey} palette={settings.palette} />
 
       {/* Seamless Eitaa initData check gate — shown briefly ONLY inside Eitaa with initData */}
       {eitaa.isVerifying && (
@@ -373,7 +382,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={eitaa.retryAuth}
-                className="relative z-10 min-h-[44px] rounded-2xl px-5 text-sm font-bold text-white bg-cyan-600 hover:bg-cyan-700 transition-colors"
+                className="relative z-10 btn-primary min-h-[44px] rounded-2xl px-5 text-sm font-bold"
               >
                 تلاش دوباره
               </button>
@@ -393,7 +402,7 @@ export default function App() {
                     type="button"
                     onClick={handleBack}
                     aria-label="بازگشت"
-                    className="min-w-[40px] min-h-[40px] -mr-1 rounded-full inline-flex items-center justify-center text-theme-primary hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0"
+                    className="press-subtle min-w-[40px] min-h-[40px] -mr-1 rounded-full inline-flex items-center justify-center text-theme-primary hover:bg-black/5 dark:hover:bg-white/10 shrink-0"
                   >
                     <ArrowRight className="w-5 h-5" />
                   </button>
@@ -405,7 +414,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateToTab('home')}
-                  className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-full pr-0.5 pl-2 py-1"
+                  className="press-subtle flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-full pr-0.5 pl-2 py-1"
                 >
                   <img
                     src="./icon.svg"
@@ -428,7 +437,7 @@ export default function App() {
                 type="button"
                 onClick={handleToggleTheme}
                 aria-label={settings.theme === 'dark' ? 'تغییر به تم روشن' : 'تغییر به تم تاریک'}
-                className="min-w-[40px] min-h-[40px] rounded-full inline-flex items-center justify-center text-theme-secondary hover:text-theme-primary hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="press-subtle min-w-[40px] min-h-[40px] rounded-full inline-flex items-center justify-center text-theme-secondary hover:text-theme-primary hover:bg-black/5 dark:hover:bg-white/10"
               >
                 {settings.theme === 'dark' ? (
                   <Sun className="w-[18px] h-[18px]" />
@@ -458,7 +467,9 @@ export default function App() {
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 main-top-clearance main-bottom-clearance">
         {activeTool ? (
           <AdlyPlacement key="tool" placement="tool">
-            <div className="animate-result-pop">{renderActiveTool()}</div>
+            <div key={activeTool} className="animate-view-enter">
+              {renderActiveTool()}
+            </div>
           </AdlyPlacement>
         ) : activeTab === 'home' ? (
           <AdlyPlacement key="home" placement="home">
@@ -470,6 +481,7 @@ export default function App() {
           </AdlyPlacement>
         ) : activeTab === 'favorites' ? (
           <FavoritesView
+            key="favorites"
             favorites={favorites}
             onOpenTool={openTool}
             onToggleFavorite={handleToggleFavorite}
@@ -477,6 +489,7 @@ export default function App() {
           />
         ) : activeTab === 'history' ? (
           <HistoryView
+            key="history"
             history={history}
             onDeleteEntry={handleDeleteHistory}
             onClearHistory={handleClearHistory}
@@ -484,6 +497,7 @@ export default function App() {
           />
         ) : (
           <SettingsView
+            key="settings"
             settings={settings}
             historyCount={history.length}
             favoritesCount={favorites.length}
@@ -542,9 +556,10 @@ export default function App() {
       {/* Lightweight Toast Notification positioned directly below Top Header Island */}
       {toast && (
         <div
+          key={toast}
           role="status"
           aria-live="polite"
-          className="fixed top-[80px] left-1/2 -translate-x-1/2 z-[110] liquid-modal px-4 py-2 text-xs font-bold text-theme-primary animate-result-pop whitespace-nowrap pointer-events-none"
+          className="fixed top-[80px] left-1/2 z-[110] liquid-modal px-4 py-2 text-xs font-bold text-theme-primary animate-toast-in whitespace-nowrap pointer-events-none"
         >
           <span className="relative z-10">{toast}</span>
         </div>

@@ -1,4 +1,4 @@
-import { TOOLS } from '../../data/tools';
+import { getToolIconVariant, TOOLS } from '../../data/tools';
 import type { ToolId, ToolMeta } from '../../types/app';
 import { FavoriteButton } from '../PWAInstallButton';
 import { ToolIcon } from '../ui/ToolIcon';
@@ -11,17 +11,21 @@ interface HomeViewProps {
 
 function ToolCard({
   tool,
+  index,
   isFav,
   compact = false,
   onOpen,
   onToggleFavorite,
 }: {
   tool: ToolMeta;
+  index: number;
   isFav: boolean;
   compact?: boolean;
   onOpen: () => void;
   onToggleFavorite: () => void;
 }) {
+  const variant = getToolIconVariant(tool.id);
+
   return (
     <div
       role="button"
@@ -33,13 +37,15 @@ function ToolCard({
           onOpen();
         }
       }}
-      className={`glass-panel glass-panel-interactive group relative rounded-3xl text-right cursor-pointer transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-cyan-400 ${
+      style={{ animationDelay: `${Math.min(index * 28, 220)}ms` }}
+      className={`glass-panel glass-panel-interactive animate-card-enter group relative rounded-3xl text-right cursor-pointer hover:-translate-y-0.5 ${
         compact ? 'p-4' : 'p-4 sm:p-5'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div
-          className={`rounded-2xl bg-gradient-to-br ${tool.accent} inline-flex items-center justify-center text-white shadow-lg shrink-0 ${
+          data-variant={variant}
+          className={`tool-icon-badge rounded-2xl inline-flex items-center justify-center text-white shrink-0 ${
             compact ? 'w-11 h-11' : 'w-12 h-12 sm:w-13 sm:h-13'
           }`}
         >
@@ -69,17 +75,18 @@ export function HomeView({ favorites, onOpenTool, onToggleFavorite }: HomeViewPr
   const moreTools = TOOLS.filter((t) => t.category === 'more');
 
   return (
-    <div className="space-y-7 animate-result-pop">
-      {/* Primary Tools Grid — starts cleanly at the top with no intro hero */}
+    <div className="space-y-7 animate-view-enter">
+      {/* Primary Tools Grid */}
       <section aria-label="ابزارهای اصلی">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-bold text-theme-secondary">ابزارهای پرکاربرد</h2>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {primaryTools.map((tool) => (
+          {primaryTools.map((tool, index) => (
             <ToolCard
               key={tool.id}
               tool={tool}
+              index={index}
               isFav={favorites.includes(tool.id)}
               onOpen={() => onOpenTool(tool.id)}
               onToggleFavorite={() => onToggleFavorite(tool.id)}
@@ -94,10 +101,11 @@ export function HomeView({ favorites, onOpenTool, onToggleFavorite }: HomeViewPr
           <h2 className="text-sm font-bold text-theme-secondary">ابزارهای بیشتر</h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5">
-          {moreTools.map((tool) => (
+          {moreTools.map((tool, index) => (
             <ToolCard
               key={tool.id}
               tool={tool}
+              index={primaryTools.length + index}
               compact
               isFav={favorites.includes(tool.id)}
               onOpen={() => onOpenTool(tool.id)}

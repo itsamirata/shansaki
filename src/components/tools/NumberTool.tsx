@@ -115,7 +115,7 @@ export function NumberTool({
               {results.map((num, idx) => (
                 <div
                   key={`${idx}-${rolling ? 'r' : num}`}
-                  className="min-w-[68px] px-4 py-3 rounded-2xl bg-gradient-to-br from-cyan-500/18 via-blue-500/15 to-violet-500/18 border border-cyan-500/25 text-2xl font-extrabold text-theme-primary text-center tabular-nums"
+                  className="accent-soft-tile min-w-[68px] px-4 py-3 rounded-2xl text-2xl font-extrabold text-theme-primary text-center tabular-nums"
                 >
                   {toPersianDigits(num)}
                 </div>

@@ -43,7 +43,7 @@ export function ShuffleTool({
               key={`${item}-${idx}`}
               className="glass-subtle flex items-center gap-3 rounded-2xl px-4 py-2.5 min-h-[44px]"
             >
-              <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-500/25 to-violet-500/25 text-theme-accent text-xs font-bold inline-flex items-center justify-center shrink-0 tabular-nums">
+              <span className="accent-soft-badge w-7 h-7 rounded-lg text-xs font-bold inline-flex items-center justify-center shrink-0 tabular-nums">
                 {toPersianDigits(idx + 1)}
               </span>
               <span className="text-sm font-semibold text-theme-primary truncate">

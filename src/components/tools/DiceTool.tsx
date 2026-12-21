@@ -44,7 +44,7 @@ function DieFace({ value, sides, rolling }: { value: number; sides: number; roll
   if (sides === 6 && PIP_POSITIONS[value]) {
     return (
       <div
-        className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-cyan-400/25 via-blue-500/20 to-violet-500/25 border border-cyan-500/35 dark:border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_12px_28px_-10px_rgba(34,211,238,0.35)] flex items-center justify-center ${
+        className={`accent-stage relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center ${
           rolling ? 'animate-dice-tumble' : 'animate-result-pop'
         }`}
       >
@@ -63,12 +63,16 @@ function DieFace({ value, sides, rolling }: { value: number; sides: number; roll
         rolling ? 'animate-dice-tumble' : 'animate-result-pop'
       }`}
     >
-      <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_10px_20px_rgba(59,130,246,0.3)]">
+      <svg
+        viewBox="0 0 100 100"
+        className="w-full h-full"
+        style={{ filter: 'drop-shadow(0 10px 20px var(--accent-soft-glow))' }}
+      >
         <defs>
           <linearGradient id={`poly-${sides}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="rgba(34,211,238,0.38)" />
-            <stop offset="50%" stopColor="rgba(59,130,246,0.38)" />
-            <stop offset="100%" stopColor="rgba(139,92,246,0.48)" />
+            <stop offset="0%" style={{ stopColor: 'var(--accent-1)', stopOpacity: 0.4 }} />
+            <stop offset="50%" style={{ stopColor: 'var(--accent-2)', stopOpacity: 0.36 }} />
+            <stop offset="100%" style={{ stopColor: 'var(--accent-3)', stopOpacity: 0.46 }} />
           </linearGradient>
         </defs>
         {sides === 4 ? (

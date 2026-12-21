@@ -1,3 +1,4 @@
+import { DEFAULT_PALETTE_ID, getPaletteCanvasHex, type AppPaletteId } from '../data/palettes';
 import { eitaaSdk } from './sdk';
 import type { EitaaThemeParams } from './types';
 
@@ -44,10 +45,13 @@ export function applyEitaaThemeParams(): 'light' | 'dark' | null {
 }
 
 /**
- * Syncs Eitaa WebView chrome colors with Shansaki's active theme.
+ * Syncs Eitaa WebView chrome colors with Shansaki's active theme and palette.
  */
-export function syncEitaaChromeTheme(theme: 'light' | 'dark'): void {
-  const color = theme === 'dark' ? '#070b14' : '#eef4fb';
+export function syncEitaaChromeTheme(
+  theme: 'light' | 'dark',
+  paletteId: AppPaletteId = DEFAULT_PALETTE_ID
+): void {
+  const color = getPaletteCanvasHex(theme, paletteId);
   eitaaSdk.setChromeColors(color, color);
 }
 

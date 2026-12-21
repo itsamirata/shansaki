@@ -5,10 +5,10 @@ import { parseListInput, shuffleArray, toPersianDigits } from '../../utils/rando
 import type { ToolProps } from './WheelTool';
 
 const TEAM_COLORS = [
-  'from-cyan-500/15 to-blue-500/10 border-cyan-500/30',
-  'from-violet-500/15 to-purple-500/10 border-violet-500/30',
-  'from-blue-500/15 to-indigo-500/10 border-blue-500/30',
-  'from-teal-500/15 to-cyan-500/10 border-teal-500/30',
+  'team-card-0',
+  'team-card-1',
+  'team-card-2',
+  'team-card-3',
 ];
 
 export function TeamsTool({
@@ -58,7 +58,7 @@ export function TeamsTool({
           {buckets.map((members, idx) => (
             <div
               key={idx}
-              className={`rounded-2xl bg-gradient-to-br border p-3.5 ${
+              className={`rounded-2xl border p-3.5 ${
                 TEAM_COLORS[idx % TEAM_COLORS.length]
               }`}
             >

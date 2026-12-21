@@ -109,7 +109,7 @@ export function LetterTool({
 
   return (
     <div className="max-w-lg mx-auto glass-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center">
-      <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-[2rem] bg-gradient-to-br from-teal-400/20 via-cyan-500/20 to-blue-600/25 border border-cyan-500/30 dark:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_20px_50px_-14px_rgba(34,211,238,0.38)] flex items-center justify-center my-3">
+      <div className="accent-stage relative w-44 h-44 sm:w-52 sm:h-52 rounded-[2rem] flex items-center justify-center my-3">
         {pool.length === 0 ? (
           <span className="text-sm font-bold text-rose-600 dark:text-rose-300 px-4 text-center leading-6">
             حرف فعالی وجود ندارد
@@ -227,7 +227,7 @@ export function LetterTool({
                   className={`min-h-[42px] rounded-xl text-base font-bold transition-all border ${
                     isExcluded
                       ? 'bg-rose-500/12 border-rose-500/30 text-rose-500 dark:text-rose-300 line-through opacity-75 hover:opacity-100'
-                      : 'glass-subtle text-theme-primary hover:border-cyan-400/50'
+                      : 'glass-subtle text-theme-primary accent-hover-border'
                   }`}
                 >
                   {ch}

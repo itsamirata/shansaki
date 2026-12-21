@@ -56,9 +56,7 @@ export function EitherTool({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div
           className={`rounded-2xl p-4 border transition-all duration-150 ${
-            highlight === 0
-              ? 'bg-gradient-to-br from-cyan-500/20 to-blue-500/15 border-cyan-500/60 shadow-[0_0_26px_-6px_rgba(34,211,238,0.45)]'
-              : 'glass-subtle'
+            highlight === 0 ? 'either-active-0' : 'glass-subtle'
           }`}
         >
           <label htmlFor="either-1" className="block text-xs text-theme-secondary mb-2">
@@ -84,9 +82,7 @@ export function EitherTool({
 
         <div
           className={`rounded-2xl p-4 border transition-all duration-150 ${
-            highlight === 1
-              ? 'bg-gradient-to-br from-violet-500/20 to-purple-500/15 border-violet-500/60 shadow-[0_0_26px_-6px_rgba(139,92,246,0.45)]'
-              : 'glass-subtle'
+            highlight === 1 ? 'either-active-1' : 'glass-subtle'
           }`}
         >
           <label htmlFor="either-2" className="block text-xs text-theme-secondary mb-2">
@@ -104,7 +100,7 @@ export function EitherTool({
             className="glass-input w-full min-h-[48px] rounded-xl px-3.5 text-base font-bold text-center"
           />
           {winner === 1 && (
-            <div className="text-center text-xs font-bold text-violet-600 dark:text-violet-300 mt-2.5 animate-result-pop">
+            <div className="text-center text-xs font-bold text-theme-accent-2 mt-2.5 animate-result-pop">
               این انتخاب شد!
             </div>
           )}

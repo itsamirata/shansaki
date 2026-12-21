@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { AppPaletteId } from '../data/palettes';
 import { verifyEitaaInitData } from '../eitaa/apiClient';
 import { subscribeEitaaSafeArea } from '../eitaa/safeArea';
 import { eitaaSdk } from '../eitaa/sdk';
@@ -17,6 +18,8 @@ interface UseEitaaOptions {
   onBack: () => void;
   /** Active Shansaki UI theme, synced to Eitaa chrome colors. */
   theme: 'light' | 'dark';
+  /** Active Shansaki UI color palette, synced to Eitaa chrome colors. */
+  palette?: AppPaletteId;
   /** Called only when Eitaa reports a colorScheme change and user has not overridden theme manually. */
   onSystemThemeChange: (scheme: 'light' | 'dark') => void;
   /** Returns true when user already selected a theme manually. */
@@ -38,6 +41,7 @@ export function useEitaa({
   showBackButton,
   onBack,
   theme,
+  palette,
   onSystemThemeChange,
   hasManualThemeOverride,
 }: UseEitaaOptions): UseEitaaResult {
@@ -83,8 +87,8 @@ export function useEitaa({
 
   useEffect(() => {
     if (!env.isEitaa) return;
-    syncEitaaChromeTheme(theme);
-  }, [env.isEitaa, theme]);
+    syncEitaaChromeTheme(theme, palette);
+  }, [env.isEitaa, theme, palette]);
 
   useEffect(() => {
     if (!env.supportsBackButton) return;

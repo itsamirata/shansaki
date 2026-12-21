@@ -457,18 +457,17 @@ export default function App() {
       {/* Main Content Workspace — generous padding so nothing ever hides under fixed islands */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 main-top-clearance main-bottom-clearance">
         {activeTool ? (
-          <AdlyPlacement key="tool" placement="tool" />
+          <AdlyPlacement key="tool" placement="tool">
+            <div className="animate-result-pop">{renderActiveTool()}</div>
+          </AdlyPlacement>
         ) : activeTab === 'home' ? (
-          <AdlyPlacement key="home" placement="home" />
-        ) : null}
-        {activeTool ? (
-          <div className="animate-result-pop">{renderActiveTool()}</div>
-        ) : activeTab === 'home' ? (
-          <HomeView
-            favorites={favorites}
-            onOpenTool={openTool}
-            onToggleFavorite={handleToggleFavorite}
-          />
+          <AdlyPlacement key="home" placement="home">
+            <HomeView
+              favorites={favorites}
+              onOpenTool={openTool}
+              onToggleFavorite={handleToggleFavorite}
+            />
+          </AdlyPlacement>
         ) : activeTab === 'favorites' ? (
           <FavoritesView
             favorites={favorites}

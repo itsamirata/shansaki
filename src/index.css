@@ -1157,16 +1157,32 @@
   position: relative;
   width: 100%;
   border-radius: 24px;
-  padding: 10px 12px;
+  padding: 8px 12px 10px;
   margin-bottom: 18px;
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   box-shadow: inset 0 1px 0 var(--panel-highlight), var(--panel-shadow);
   overflow: hidden;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
+  gap: 8px;
   animation: adlyReveal var(--dur-normal) var(--ease-out-expo) both;
+}
+
+.adly-glass-label {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--divider-color);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.01em;
+  user-select: none;
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {

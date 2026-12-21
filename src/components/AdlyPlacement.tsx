@@ -181,6 +181,7 @@ export function AdlyPlacement({ placement, children }: AdlyPlacementProps) {
           className={hasAd ? 'adly-glass-box' : undefined}
           aria-hidden={!hasAd || undefined}
         >
+          {hasAd && <div className="adly-glass-label">تبلیغات</div>}
           <div
             ref={containerRef}
             id={containerId}

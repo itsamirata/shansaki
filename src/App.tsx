@@ -20,6 +20,7 @@ import { FavoritesView } from './components/views/FavoritesView';
 import { HistoryView } from './components/views/HistoryView';
 import { HomeView } from './components/views/HomeView';
 import { SettingsView } from './components/views/SettingsView';
+import { AdlyPlacement } from './components/AdlyPlacement';
 import { TOOL_MAP } from './data/tools';
 import {
   DEFAULT_SETTINGS,
@@ -455,6 +456,11 @@ export default function App() {
 
       {/* Main Content Workspace — generous padding so nothing ever hides under fixed islands */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 main-top-clearance main-bottom-clearance">
+        {activeTool ? (
+          <AdlyPlacement key="tool" placement="tool" />
+        ) : activeTab === 'home' ? (
+          <AdlyPlacement key="home" placement="home" />
+        ) : null}
         {activeTool ? (
           <div className="animate-result-pop">{renderActiveTool()}</div>
         ) : activeTab === 'home' ? (

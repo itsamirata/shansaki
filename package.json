@@ -10,7 +10,7 @@
     "dev": "tsx server.ts",
     "start": "node server.ts",
     "build": "vite build",
-    "test": "tsx --test server/eitaaAuth.test.ts src/eitaa/sdk.test.ts",
+    "test": "tsx --test server/eitaaAuth.test.ts src/eitaa/sdk.test.ts worker/adlyConfig.test.ts src/ads/adlyWidget.test.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",

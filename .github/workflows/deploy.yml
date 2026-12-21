@@ -33,6 +33,7 @@ jobs:
       - name: Build
         env:
           VITE_EITAA_API_BASE_URL: ${{ vars.VITE_EITAA_API_BASE_URL }}
+          VITE_ADLY_API_KEY: ${{ secrets.VITE_ADLY_API_KEY }}
         run: npm run build
 
       - name: Upload site

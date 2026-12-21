@@ -54,5 +54,5 @@ export function AdlyPlacement({ placement }: AdlyPlacementProps) {
   }, [apiKey, containerId]);
 
   if (!apiKey || status === 'failed') return null;
-  return <div id={containerId} aria-hidden="true" className="mb-4" />;
+  return <div id={containerId} aria-hidden="true" style={{ marginBottom: '16px' }} />;
 }
